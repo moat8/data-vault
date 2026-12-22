@@ -1,0 +1,32 @@
+/* The Account's notice above every screen, in the Sources notice's colours — the same problem, said
+   the same way — and one link, the global `.link`, as the whole of it. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-4) max(var(--page-padding-inline), env(safe-area-inset-right)) var(--space-4)
+    max(var(--page-padding-inline), env(safe-area-inset-left));
+  background: var(--status-warning-bg);
+  border-bottom: var(--border-width) solid var(--border);
+  color: var(--status-warning-fg);
+}
+
+.cta {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* Beside a full-height sidebar it stays in view; on a phone it scrolls away and the top bar stays. */
+@media (min-width: 721px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .cta {
+    font-size: var(--text-md);
+  }
+}

@@ -1,0 +1,220 @@
+/**
+ * The visual language, as data.
+ *
+ * **No colour literal may exist anywhere else in this app** — `test/web-invariants.test.ts` fails on
+ * one. Everything here is a *semantic* name: `--surface`, not `--white`; `--status-warning-fg`, not
+ * `--amber-700`. That is not tidiness, it is the whole mechanism by which a dark theme is later
+ * **additive**: a second block re-binding these names is the entire
+ * change, and a component that had said `#FFFFFF` would need editing instead.
+ *
+ * Dark is deliberately **out**. The landing site is light-only (`color-scheme: light`, no
+ * `prefers-color-scheme` anywhere), and a dark theme derived from it would be new design work, not
+ * a port. What this file owes it is that it can arrive without touching a component — hence two
+ * rules below that look fussy and are not:
+ *
+ * - **Status colours are named by role, never by hue or lightness.** `--status-success-*`, not
+ *   `--green-*` and not `--tint-light-*`. Dark needs entirely different values for the same roles.
+ * - **Shadows are tokenized as whole strings**, not as shadow colours. Dark replaces the whole
+ *   declaration, not its colour component.
+ *
+ * ## How this was derived
+ *
+ * Warm ink on cream, one orange accent, square
+ * corners, 1px hairlines instead of shadows, Archivo for headings and JetBrains Mono for everything
+ * else. The token *names* are the ones the first build (Geist, rounded, from the v2 mockups) already
+ * spent across every module; the values were re-bound, so the restyle is mostly this file.
+ *
+ * Where the landing's value fails WCAG AA as text on these surfaces it was darkened rather than
+ * copied: its `--faint` (#a09e93, 2.7:1 on white) is not used for anything a person has to read.
+ */
+
+:root {
+  /* ── Backgrounds ─────────────────────────────────────────────────────────────────────────── */
+  /* The landing's `--surface`: cream behind white panels, so a panel reads by its hairline. */
+  --bg-page: #fafaf6;
+  --bg-surface: #ffffff;
+  /* Sunken: the sidebar and any panel that sits *behind* cards. The landing's `--soft2`. */
+  --bg-sunken: #f6f5f0;
+  /* A row or card under the cursor. The landing's `--hover-wash`. */
+  --bg-hover: #f6f5f0;
+  /* A button or input under the cursor — one step deeper than a row. The landing's `--card-alt`. */
+  --bg-control-hover: #f3f2ed;
+  /* The square behind a Source's glyph. */
+  --bg-icon-tile: #f3f2ed;
+  /* The nav item you are on, and a chosen radio card. */
+  --bg-selected: #ecebe4;
+  /* A skeleton bar, while something has not answered yet. Same weight as `--bg-selected`: visible
+     on both white and cream without reading as an error or a warning. */
+  --bg-skeleton: #ecebe4;
+
+  /* ── Borders ─────────────────────────────────────────────────────────────────────────────── */
+  /* The landing's `--line`: every panel's hairline. */
+  --border: #deddd5;
+  /* Buttons, inputs and other things you press. Darker than the landing's ghost-button grey
+     (#bcbcb1, 1.9:1): a control's edge is what says it is one, and WCAG 1.4.11 wants 3:1 — this is
+     3.4:1 on white, 3.3:1 on the page, 3.1:1 on sunken. Hairlines around panels stay light. */
+  --border-control: #8c8b81;
+  --border-input: #8c8b81;
+  /* A rule between rows of the same thing. The landing's `--line-soft`. */
+  --border-divider: #e8e7e0;
+  /* A rule that is barely there — inside a card, between a header and its body. */
+  --border-divider-faint: #efeee8;
+  /* A control or card under the cursor goes to ink, as the landing's ghost button does. */
+  --border-hover: #131312;
+
+  /* ── Text ────────────────────────────────────────────────────────────────────────────────── */
+  --text: #131312;
+  /* Label text inside a control. The landing's `--navy`, a warm near-black. */
+  --text-control: #25261f;
+  /* The landing's `--muted`. 5.8:1 on white. */
+  --text-secondary: #66665f;
+  /* One step lighter and still AA on every surface here (5.3:1 on white, 4.8:1 on sunken). */
+  --text-muted: #6d6c64;
+  /* Kept as a name so the first build's consumers need no churn; bound to muted, see the header. */
+  --text-faint: var(--text-muted);
+  --text-placeholder: var(--text-muted);
+  /* The landing's icon grey (`--blue`, a warm grey despite the name). */
+  --text-icon-tile: #55564d;
+
+  /* ── Accent ──────────────────────────────────────────────────────────────────────────────────
+   * One orange. As a fill it carries **ink**, not white: white on #ff935d is 2.2:1 and fails, ink
+   * is 8.5:1 — which is also what the landing's primary button does. As text it is the landing's
+   * `--orange-ink`, because the fill itself is 2.2:1 on white and cannot be read.
+   */
+  --accent: #ff935d;
+  --accent-hover: #ffa576;
+  --text-on-accent: #131312;
+  --accent-link: #9b410d;
+  --accent-link-hover: #131312;
+
+  /*
+   * ── Status ──────────────────────────────────────────────────────────────────────────────────
+   * The landing's muted semantic set. A badge is a dot and a coloured label with no box — "in this
+   * layout any box reads as a button" (the landing's pricing page) — so `-fg` has to stand on white
+   * and on cream alone; each is ≥5:1 on both. `-bg` is for the few panels that are tinted whole.
+   * Roles, not hues — see the header.
+   *
+   *  The danger *colour* stays —
+   * Disconnect is a destructive button — the danger *badge* does not exist.
+   */
+  --status-success-bg: #edf4ee;
+  --status-success-fg: #365f4b;
+  --status-success-dot: #3f9a63;
+
+  --status-info-fg: #30475e;
+  --status-info-dot: #5b7fa6;
+
+  --status-warning-bg: #f3e6e1;
+  --status-warning-fg: #875342;
+  --status-warning-dot: #c7825a;
+
+  --status-danger-bg: #f3ece8;
+  --status-danger-fg: #8c6158;
+
+  /* ── Shape ───────────────────────────────────────────────────────────────────────────────────
+   * **Square, everywhere.** The landing sets `border-radius: 0` on every button, card and panel as
+   * its final pass, so there is no radius scale here to hold. The one exception is a status dot,
+   * which is a dot.
+   */
+  --radius-round: 50%;
+
+  --border-width: 1px;
+
+  /* ── Spacing: a 2px ladder ───────────────────────────────────────────────────────────────────
+   * The landing's hand-written values cluster on the same 4–8px rhythm; the ladder below is kept
+   * from the first build because every module already speaks it.
+   */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-10: 20px;
+  --space-11: 22px;
+  --space-12: 26px;
+  --space-13: 30px;
+  --space-14: 34px;
+  --space-15: 40px;
+  --space-17: 60px;
+
+  /* Page padding and the sidebar's fixed width. */
+  --page-padding-block-start: var(--space-14);
+  --page-padding-inline: var(--space-15);
+  --page-padding-block-end: var(--space-17);
+  --sidebar-width: 256px;
+  --content-max-width: 1140px;
+
+  /* ── Type ────────────────────────────────────────────────────────────────────────────────────
+   * Self-hosted (see `main.tsx`). Two families split by role, which is the landing's real
+   * signature: **Archivo** for page titles, section headings and the wordmark — heavy, tight,
+   * uppercase on the page title; **JetBrains Mono** for everything else, body included. Mono runs
+   * wide, so the ladder stays a step smaller than a proportional face would want.
+   */
+  --font-display: "Archivo Variable", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  /* The body face. A name of its own so "everything else" is one re-bind away from not being mono. */
+  --font-sans: var(--font-mono);
+
+  --text-xs: 0.6875rem; /* 11px — uppercase eyebrows, buttons, badges */
+  --text-sm: 0.75rem; /* 12px — secondary lines, table cells, dense metadata */
+  --text-base: 0.8125rem; /* 13px — body, nav, inputs */
+  --text-md: 0.875rem; /* 14px — card names, the Vault line */
+  --text-lg: 1.125rem; /* 18px — section headings (Archivo) */
+  --text-xl: 1.25rem; /* 20px — dialog titles (Archivo) */
+  /* 30px — the page h1 (Archivo). Fluid down to 24px, so an uppercase title fits a phone. */
+  --text-2xl: clamp(1.5rem, 1rem + 2.5vw, 1.875rem);
+
+  /* 600 for labels and controls, 400 for sentences; the display weights are Archivo's. */
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-display: 800;
+  --weight-black: 900;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.3;
+  --leading-relaxed: 1.5;
+  --leading-body: 1.6;
+
+  --tracking-display: -0.01em; /* Archivo, any size */
+  --tracking-heading: -0.02em; /* the page h1 */
+  --tracking-eyebrow: 0.08em; /* uppercase mono: eyebrows, buttons, badges */
+
+  /* ── Elevation ───────────────────────────────────────────────────────────────────────────────
+   * The landing has no shadow in real chrome; a panel is a hairline. What remains is functional:
+   * something that floats *over* the page (a menu, a dialog) needs one soft edge to read as on top.
+   * Whole strings — see the header.
+   */
+  --shadow-overlay: 0 6px 20px rgba(19, 19, 18, 0.1);
+  --scrim: rgba(19, 19, 18, 0.32);
+
+  /* ── Motion ──────────────────────────────────────────────────────────────────────────────── */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/**
+ * ── Breakpoints ──────────────────────────────────────────────────────────────────────────────
+ *
+ * A custom property cannot stand in a `@media` condition, so these two are written out wherever
+ * they are used — and only these two, so every module agrees on what a phone is:
+ *
+ * - **`max-width: 720px` — phone.** The sidebar becomes a top bar; page padding tightens.
+ * - **`max-width: 900px` — tablet.** The sidebar becomes an icon strip (`min-width: 721px` bounds
+ *   it from below); two-column layouts go to one (`min-width: 901px` for the two).
+ *
+ * Touch is a separate question from width: `(pointer: coarse)` is what grows controls to a 44px
+ * target and inputs to 16px (smaller, and iOS zooms the page on focus).
+ */
+@media (max-width: 720px) {
+  :root {
+    --page-padding-block-start: var(--space-10);
+    --page-padding-inline: var(--space-8);
+    --page-padding-block-end: var(--space-15);
+  }
+}

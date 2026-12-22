@@ -1,0 +1,37 @@
+# The ordinary Converter image stays independent of OCR and its native dependencies.
+FROM python:3.13-slim-bookworm AS tesseract-build
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl cmake g++ make pkg-config libleptonica-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /build
+RUN curl --fail --location --retry 2 https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.4.tar.gz -o source.tar.gz \
+    && echo 'a8dbf8b8c8ee427ff6ad1d99116502feaf59440af1adb893caf60a6576826cf4  source.tar.gz' | sha256sum -c - \
+    && sha256sum source.tar.gz > source.sha256 \
+    && tar -xzf source.tar.gz \
+    && cmake -S tesseract-5.5.4 -B out -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/tesseract -DBUILD_SHARED_LIBS=ON -DBUILD_TRAINING_TOOLS=OFF -DBUILD_TESTS=OFF -DOPENMP_BUILD=OFF -DDISABLED_LEGACY_ENGINE=ON -DGRAPHICS_DISABLED=ON -DDISABLE_CURL=ON -DDISABLE_ARCHIVE=ON \
+    && cmake --build out --parallel 2 \
+    && cmake --install out \
+    && cp source.sha256 /opt/tesseract/source.sha256
+RUN mkdir -p /opt/tesseract/tessdata /opt/tesseract/licenses \
+    && curl -fL --retry 2 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata -o /opt/tesseract/tessdata/eng.traineddata \
+    && curl -fL --retry 2 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/rus.traineddata -o /opt/tesseract/tessdata/rus.traineddata \
+    && echo '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2  /opt/tesseract/tessdata/eng.traineddata' | sha256sum -c - \
+    && echo 'e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225  /opt/tesseract/tessdata/rus.traineddata' | sha256sum -c - \
+    && cp tesseract-5.5.4/LICENSE /opt/tesseract/licenses/tesseract-LICENSE \
+    && curl -fL --retry 2 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/LICENSE -o /opt/tesseract/licenses/tessdata-LICENSE
+
+FROM python:3.13-slim-bookworm
+ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LD_LIBRARY_PATH=/opt/tesseract/lib OMP_THREAD_LIMIT=1 OMP_NUM_THREADS=1
+RUN apt-get update && apt-get install -y --no-install-recommends liblept5 && rm -rf /var/lib/apt/lists/*
+RUN pip_bootstrap='https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70' \
+    && python -m pip install --no-cache-dir --disable-pip-version-check --no-index --no-deps "$pip_bootstrap" \
+    && python -m venv /opt/venv \
+    && pip install --no-cache-dir --disable-pip-version-check --no-index --no-deps "$pip_bootstrap" \
+    && useradd --uid 10001 --no-create-home converter && mkdir -p /run/moat8-converter && chown 10001:10001 /run/moat8-converter
+COPY apps/api/python/moat8_converter/requirements.txt /tmp/requirements.txt
+RUN pip install --only-binary=:all: --require-hashes --no-deps -r /tmp/requirements.txt && rm /tmp/requirements.txt && python -m compileall -q -x '/olefile2[.]py$' /opt/venv
+COPY --from=tesseract-build /opt/tesseract /opt/tesseract
+WORKDIR /opt/converter
+# Readable by the unprivileged user below even when the checkout was made under a strict umask.
+COPY --chmod=755 apps/api/python/moat8_converter ./moat8_converter
+RUN python -m compileall -q moat8_converter
+USER 10001:10001
+CMD ["python", "-m", "moat8_converter.ocr_service"]

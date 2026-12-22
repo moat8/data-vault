@@ -1,0 +1,114 @@
+/* The picker sits between the mark and the nav, ruled off from the nav as the account card is from it. */
+.picker {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-divider);
+}
+
+/* The trigger's tile and name while the Vaults are on their way. */
+.tileSkeleton {
+  width: 32px;
+  flex: none;
+}
+
+.nameSkeleton {
+  width: 8ch;
+  font-size: var(--text-sm);
+}
+
+/* A Vault's mark. Paler than the account avatar on purpose: the account is who you are, a Vault is
+   where you are, and the two should not read as the same kind of thing. */
+.tile {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-icon-tile);
+  border: var(--border-width) solid var(--border);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.tileSmall {
+  width: 22px;
+  height: 22px;
+}
+
+.menu {
+  width: 260px;
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+}
+
+.menuLabel {
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* The mark of the Vault this tab shows, at the row's end. */
+.check {
+  display: flex;
+  margin-left: auto;
+}
+
+.check svg {
+  color: var(--text);
+}
+
+.separator {
+  height: var(--border-width);
+  margin: var(--space-2) 0;
+  background: var(--border-divider);
+}
+
+.menu [data-disabled],
+.sheetList :disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Beside a sidebar the menu's trigger; on a phone the sheet's, below. */
+.picker .sheetTrigger {
+  display: none;
+}
+
+.hint {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: normal;
+}
+
+/* On a phone the top bar's first row has room for the Vault's name, and the name is where you are. */
+@media (max-width: 720px) {
+  /* Takes what the mark and the menu button leave, so a long name ellipses instead of wrapping the row;
+     the trigger stays as wide as the name, so its chevrons sit beside it. */
+  .picker {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .trigger {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .picker .identity {
+    display: flex;
+  }
+
+  .picker .menuTrigger {
+    display: none;
+  }
+
+  .picker .sheetTrigger {
+    display: flex;
+  }
+}

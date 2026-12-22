@@ -1,0 +1,3 @@
+name,value,flag,when
+"a,b",42.0,TRUE,2026-01-02T03:04:05
+"say ""hi""",1.5,FALSE,2026-01-03T00:00:00

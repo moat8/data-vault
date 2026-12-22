@@ -1,0 +1,46 @@
+/* Wraps: on a phone the action drops under the title instead of squeezing it. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-11);
+}
+
+.headings {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+/* The landing's h1: Archivo at its heaviest, uppercase, set solid. */
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-heading);
+  line-height: 1;
+  text-transform: uppercase;
+  /* A title can be a Source's own name — one long word must fold, not widen the page. */
+  overflow-wrap: anywhere;
+}
+
+.lede {
+  margin: var(--space-5) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-5);
+  color: var(--accent-link);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.actions {
+  flex: none;
+}

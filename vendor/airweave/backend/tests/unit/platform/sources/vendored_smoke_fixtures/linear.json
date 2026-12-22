@@ -1,0 +1,116 @@
+{
+  "teams": {
+    "data": {
+      "teams": {
+        "nodes": [
+          {
+            "id": "team-1",
+            "name": "Platform",
+            "key": "PLA",
+            "description": "The platform team",
+            "color": "#fff",
+            "icon": "rocket",
+            "private": false,
+            "timezone": "UTC",
+            "createdAt": "2026-01-01T00:00:00.000Z",
+            "updatedAt": "2026-08-01T00:00:00.000Z",
+            "parent": null,
+            "issueCount": 2
+          }
+        ],
+        "pageInfo": { "hasNextPage": false, "endCursor": null }
+      }
+    }
+  },
+  "projects": {
+    "data": {
+      "projects": {
+        "nodes": [
+          {
+            "id": "proj-1",
+            "name": "Vault",
+            "slugId": "vault",
+            "description": "Vault work",
+            "priority": 1,
+            "startDate": "2026-02-01",
+            "targetDate": "2026-09-01",
+            "state": "started",
+            "createdAt": "2026-02-01T00:00:00.000Z",
+            "updatedAt": "2026-08-02T00:00:00.000Z",
+            "completedAt": null,
+            "startedAt": "2026-02-02T00:00:00.000Z",
+            "progress": 0.4,
+            "teams": { "nodes": [{ "id": "team-1", "name": "Platform" }] },
+            "lead": { "name": "Ada" }
+          }
+        ],
+        "pageInfo": { "hasNextPage": false, "endCursor": null }
+      }
+    }
+  },
+  "users": {
+    "data": {
+      "users": {
+        "nodes": [
+          {
+            "id": "user-1",
+            "name": "Ada Lovelace",
+            "displayName": "ada",
+            "email": "ada@example.invalid",
+            "avatarUrl": null,
+            "description": null,
+            "timezone": "UTC",
+            "active": true,
+            "admin": true,
+            "guest": false,
+            "lastSeen": null,
+            "statusEmoji": null,
+            "statusLabel": null,
+            "statusUntilAt": null,
+            "createdIssueCount": 3,
+            "createdAt": "2026-01-01T00:00:00.000Z",
+            "updatedAt": "2026-08-03T00:00:00.000Z",
+            "teams": { "nodes": [{ "id": "team-1", "name": "Platform", "key": "PLA" }] }
+          }
+        ],
+        "pageInfo": { "hasNextPage": false, "endCursor": null }
+      }
+    }
+  },
+  "issues": {
+    "data": {
+      "issues": {
+        "nodes": [
+          {
+            "id": "issue-1",
+            "identifier": "PLA-7",
+            "title": "Prove the boundary",
+            "description": "See [spec.pdf](https://uploads.linear.app/abc/spec.pdf) for detail.",
+            "priority": 2,
+            "completedAt": null,
+            "createdAt": "2026-03-01T00:00:00.000Z",
+            "updatedAt": "2026-08-04T00:00:00.000Z",
+            "dueDate": null,
+            "archivedAt": null,
+            "state": { "name": "In Progress" },
+            "team": { "id": "team-1", "name": "Platform" },
+            "project": { "id": "proj-1", "name": "Vault" },
+            "assignee": { "name": "Ada" },
+            "comments": {
+              "nodes": [
+                {
+                  "id": "comment-1",
+                  "body": "Looks separable to me.",
+                  "createdAt": "2026-03-02T00:00:00.000Z",
+                  "updatedAt": "2026-03-02T00:00:00.000Z",
+                  "user": { "id": "user-1", "name": "Ada" }
+                }
+              ]
+            }
+          }
+        ],
+        "pageInfo": { "hasNextPage": false, "endCursor": null }
+      }
+    }
+  }
+}

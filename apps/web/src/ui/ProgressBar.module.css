@@ -1,0 +1,42 @@
+/**
+ * **One bar, two states, one shape.**
+ *
+ * The track and the fill are the same box in both states — indeterminate slides a short fill along
+ * it, determinate sets the fill's width. Nothing about the geometry changes when the denominator
+ * arrives, which is the whole rule: a bar may go from indeterminate to determinate and may never
+ * change *style*, and a spinner cannot become a bar at all.
+ */
+
+.track {
+  position: relative;
+  overflow: hidden;
+  height: 4px;
+  background: var(--bg-selected);
+}
+
+.fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 400ms var(--ease);
+}
+
+/**
+ * The indeterminate fill is a short segment that crosses the track, because there is no honest
+ * position to put a long one at. `prefers-reduced-motion` stops it in `global.css`, which leaves a
+ * static segment — still a bar, still not zero, and still not a spinner.
+ */
+.indeterminate {
+  position: absolute;
+  inset-block: 0;
+  width: 35%;
+  animation: slide 1.5s var(--ease) infinite;
+}
+
+@keyframes slide {
+  from {
+    inset-inline-start: -35%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}

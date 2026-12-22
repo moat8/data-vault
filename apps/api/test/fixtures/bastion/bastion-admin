@@ -1,0 +1,137 @@
+#!/bin/sh
+# The bastion fixture's admin door [issue 28]: root's forced command. The integration suite logs in as
+# root with the fixture's password and names one operation; everything it changes is state the calling
+# test owns — its own login user, its own throwaway sshd — so tests running at once never collide.
+#
+#   user-add <name>          a login user with an empty ~/.ssh/authorized_keys (700/600)
+#   user-keys <name>         replaces that file with what arrives on stdin
+#   user-del <name>          deletes the user and its home
+#   host-keys                the bastion's public host keys, one per line
+#   auth-log <name>          the bastion's log lines that name that user (what it was offered, and let in)
+#   instance-start           a throwaway sshd on 127.0.0.1 inside the container, with host keys of its
+#                            own; prints its port (reach it through a forward on this connection)
+#   instance-rekey <port>    new host keys for that sshd, which restarts on the same port
+#   instance-host-keys <port>
+#   instance-stop <port>
+set -eu
+
+INSTANCES=/run/bastion
+set -- ${SSH_ORIGINAL_COMMAND:-}
+operation=${1:-}
+argument=${2:-}
+
+valid_name() {
+  case "$1" in
+    t[a-z0-9]*) ;;
+    *) echo "bad user name" >&2; exit 2 ;;
+  esac
+  if [ "${#1}" -gt 30 ] || printf '%s' "$1" | grep -q '[^a-z0-9_]'; then
+    echo "bad user name" >&2
+    exit 2
+  fi
+}
+
+valid_port() {
+  case "$1" in
+    3[0-9][0-9][0-9][0-9]) ;;
+    *) echo "bad port" >&2; exit 2 ;;
+  esac
+  [ -d "$INSTANCES/$1" ] || { echo "no such instance" >&2; exit 2; }
+}
+
+start_instance() {
+  dir="$INSTANCES/$1"
+  sed -e "s/^Port .*/Port $1/" -e "/^HostKey /d" /etc/ssh/sshd_config > "$dir/sshd_config"
+  {
+    echo "ListenAddress 127.0.0.1"
+    echo "PidFile $dir/sshd.pid"
+    echo "HostKey $dir/ssh_host_ed25519_key"
+    echo "HostKey $dir/ssh_host_ecdsa_key"
+    echo "HostKey $dir/ssh_host_rsa_key"
+  } > "$dir/extra"
+  # `Match` must stay last: the instance's own lines go before it.
+  awk -v extra="$dir/extra" '/^Match /&&!done{while((getline l<extra)>0)print l;done=1}{print}' "$dir/sshd_config" > "$dir/sshd_config.new"
+  mv "$dir/sshd_config.new" "$dir/sshd_config"
+  /usr/sbin/sshd -f "$dir/sshd_config"
+  i=0
+  while [ ! -s "$dir/sshd.pid" ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
+}
+
+new_host_keys() {
+  dir="$INSTANCES/$1"
+  rm -f "$dir"/ssh_host_*
+  ssh-keygen -q -t ed25519 -N '' -f "$dir/ssh_host_ed25519_key"
+  ssh-keygen -q -t ecdsa -b 256 -N '' -f "$dir/ssh_host_ecdsa_key"
+  ssh-keygen -q -t rsa -b 2048 -N '' -f "$dir/ssh_host_rsa_key"
+}
+
+stop_instance() {
+  dir="$INSTANCES/$1"
+  if [ -s "$dir/sshd.pid" ]; then
+    kill "$(cat "$dir/sshd.pid")" 2>/dev/null || true
+    i=0
+    while kill -0 "$(cat "$dir/sshd.pid")" 2>/dev/null && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
+    rm -f "$dir/sshd.pid"
+  fi
+}
+
+case "$operation" in
+  user-add)
+    valid_name "$argument"
+    adduser -D -s /bin/sh "$argument" >/dev/null
+    # Unlocked without a password: sshd refuses a locked account even for a key.
+    sed -i "s/^$argument:[^:]*:/$argument:*:/" /etc/shadow
+    mkdir -p "/home/$argument/.ssh"
+    : > "/home/$argument/.ssh/authorized_keys"
+    chown -R "$argument:$argument" "/home/$argument/.ssh"
+    chmod 700 "/home/$argument/.ssh"
+    chmod 600 "/home/$argument/.ssh/authorized_keys"
+    ;;
+  user-keys)
+    valid_name "$argument"
+    cat > "/home/$argument/.ssh/authorized_keys"
+    chown "$argument:$argument" "/home/$argument/.ssh/authorized_keys"
+    chmod 600 "/home/$argument/.ssh/authorized_keys"
+    ;;
+  user-del)
+    valid_name "$argument"
+    deluser --remove-home "$argument" >/dev/null 2>&1 || true
+    ;;
+  auth-log)
+    valid_name "$argument"
+    grep -F -- " $argument " /var/log/sshd.log || true
+    ;;
+  host-keys)
+    cat /etc/ssh/ssh_host_ed25519_key.pub /etc/ssh/ssh_host_ecdsa_key.pub /etc/ssh/ssh_host_rsa_key.pub
+    ;;
+  instance-start)
+    mkdir -p "$INSTANCES"
+    port=30000
+    while ! mkdir "$INSTANCES/$port" 2>/dev/null; do
+      port=$((port + 1))
+      [ "$port" -lt 31000 ] || { echo "no free instance port" >&2; exit 3; }
+    done
+    new_host_keys "$port"
+    start_instance "$port"
+    echo "$port"
+    ;;
+  instance-rekey)
+    valid_port "$argument"
+    stop_instance "$argument"
+    new_host_keys "$argument"
+    start_instance "$argument"
+    ;;
+  instance-host-keys)
+    valid_port "$argument"
+    cat "$INSTANCES/$argument"/ssh_host_*_key.pub
+    ;;
+  instance-stop)
+    valid_port "$argument"
+    stop_instance "$argument"
+    rm -rf "${INSTANCES:?}/$argument"
+    ;;
+  *)
+    echo "unknown operation" >&2
+    exit 2
+    ;;
+esac

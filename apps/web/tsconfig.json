@@ -1,0 +1,32 @@
+{
+  // A browser project, and the second one in this repo after `apps/desktop`'s renderer — the same
+  // three overrides for the same reason: the base is a *Node* base.
+  //
+  // `types: []` keeps `@types/node` (and with it `fs`, `process`, `Buffer`) out of this project's
+  // global type space, so a dashboard bug cannot even name the filesystem. React's types arrive
+  // through their own imports, not the global `types` list.
+  //
+  // `moduleResolution: "Bundler"` replaces the base's `NodeNext` because a bundler resolves these
+  // imports, not Node. Import specifiers still carry the `.js` extension the rest of the repo
+  // writes (`./router.js` → `router.tsx`): both TypeScript's Bundler mode and Vite perform the
+  // TS-output substitution, and one import style across four packages is worth more than the
+  // extensionless form Bundler mode would also accept.
+  //
+  // Everything else — `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`,
+  // `verbatimModuleSyntax`, `isolatedModules` — is inherited from the base unchanged.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    // Type-check output only. What ships is Vite's bundle; `composite` earns its keep purely as
+    // the mechanism that puts this project inside the repo-wide `tsc -b`, so its
+    // declarations go somewhere nothing consumes.
+    "outDir": "./dist-types",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": [],
+    "jsx": "react-jsx"
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"],
+  "references": [{ "path": "../../packages/contract" }]
+}

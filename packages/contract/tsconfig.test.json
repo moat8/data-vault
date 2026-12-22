@@ -1,0 +1,14 @@
+{
+  // `test/**` under `tsc -b`, the same shape as `apps/api/tsconfig.test.json` — which is where the
+  // reasoning for the shape is written down (a project of its own, `noEmit`, why not a second
+  // `include`). Repeated here as three lines, not as three paragraphs.
+  //
+  // These tests import `@moat8/contract` by name rather than by relative path — this package's own
+  // public entry, resolved through its `exports` map, which is the surface a consumer sees and the
+  // one worth testing. That resolves to `dist/index.d.ts`, so the reference below is load-bearing:
+  // it is what makes `tsc -b` build the package before checking the tests against it.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "./test", "noEmit": true },
+  "include": ["test/**/*.ts"],
+  "references": [{ "path": "./tsconfig.json" }]
+}

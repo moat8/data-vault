@@ -1,0 +1,30 @@
+{
+  "enabled": true,
+  "families": [
+    {
+      "family": "notion-update",
+      "description": "Change Notion page properties and blocks, trash and restore",
+      "flow": "oauth",
+      "instructions": "Ask the integration maintainer to enable Update content in the same public Notion integration, then authorize again with the same workspace and person. Read, Insert and Update content are independent capabilities; sharing the target or its parent is also required. Capability may remain unknown after sign-in. Expired or revoked access requires owner sign-in again and cannot renew automatically. Writes can overwrite concurrent edits; reconcile an unknown outcome before another command. The Vault updates through normal sync.",
+      "profiles": [
+        {
+          "id": "update",
+          "description": "Update content and target access; preserve the same workspace and owner",
+          "requested_scopes": [],
+          "requirements": {
+            "any_of": [
+              {
+                "all": [
+                  {
+                    "kind": "provider_capability",
+                    "value": "Update content"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

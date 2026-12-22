@@ -1,0 +1,330 @@
+# **The local stack, in three states** — because "everything in Docker" and "nothing in Docker" are
+# both wrong most days, and the useful answer is usually in between.
+#
+#     docker compose -f docker-compose.local.yml up -d                     # 1. infrastructure
+#     docker compose -f docker-compose.local.yml --profile queue up -d --build   # 2. + the queue
+#     docker compose -f docker-compose.local.yml --profile app up -d --build     # 3. + everything
+#
+# | State | What runs here | What you run on the host | For |
+# |---|---|---|---|
+# | *(default)* | Postgres, Redis, MinIO, the bucket, Mailpit | api, worker, cron, Vite | the daily loop |
+# | `--profile queue` | …plus migrate, worker, cron | api, Vite | a real read loop, without babysitting two processes |
+# | `--profile app` | …plus api, admin, web on **:8080** | nothing | before a deploy, a demo, an onboarding |
+#
+# **The default is the recommended day-to-day.** Not conservatism: Vite's dev proxy is generated from
+# the same `api-prefixes.ts` as the router's Caddyfile, so the host loop already has *one origin* on
+# `:5173` and cookies, `SameSite` and the `Origin` check behave as they do in production — with HMR,
+# `tsx watch` and a debugger that can stop on a line. `--profile app` answers a different question:
+# *does the thing that ships build and boot*. It is not a development loop and should not become one.
+#
+# ⚠ **In the mixed state, tell the containers where the browser is**: `PUBLIC_ORIGIN` below defaults
+# to this stack's own router, and with Vite serving the browser it is `http://localhost:5173`. One
+# line in a `.env` at the repo root — compose reads it for the three overrides this file exposes:
+#
+#     PUBLIC_ORIGIN=http://localhost:5173
+#     MOAT8_WEB_PORT=8080          # the router's host port; move PUBLIC_ORIGIN with it
+#     MOAT8_API_PORT=3100          # api and admin on the host, loopback only
+#
+# `docker-compose.dev.yml` stays exactly what it was — Postgres, Redis and MinIO alone — because the
+# integration harness and the READMEs name it. This file `include`s it rather than restating it, so
+# there is one definition of the infrastructure and the ports cannot drift apart. The default state
+# here is that file plus the one thing it lacks: the Delivery Buffer's bucket.
+#
+# ⚠ **The two stacks cannot both be up**: they are different compose projects binding the same host
+# ports (5434 / 6381 / 9002). `docker compose -f docker-compose.dev.yml down` first.
+#
+# ⚠ **`NODE_ENV=development`, and it is not a shortcut.** Outside development `apps/api` refuses to
+# boot without a `Secure`, `__Host-`-prefixed session cookie [config.schema.ts] — which means
+# without HTTPS, which means without a domain. A production-shaped local stack would have to defeat
+# that check, and the check is the thing worth keeping. What this stack does *not* prove is the
+# cookie; that is what the integration suite's production-shaped config is for.
+#
+# Bring it down, keeping the data:            docker compose -f docker-compose.local.yml down
+# …and dropping it, for a clean slate:        docker compose -f docker-compose.local.yml down -v
+
+# Explicit, and not `moat8-local`: compose otherwise names the project after this directory, and a
+# project name is what tells it which containers are already ours. Something else on this machine
+# may already answer to a shorter name — `docker compose … up --remove-orphans` under a name
+# somebody else took is how a stack removes containers it never created.
+name: moat8-vault-local
+
+include:
+  - docker-compose.dev.yml
+
+# Everything the five roles share. They are one image with five commands  and one
+# environment, so the difference between them is exactly the `command:` line — which is the point.
+x-server: &server
+  image: moat8-api:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "100m", max-file: "3" }
+  environment: &server-env
+    # Development, deliberately — see the header.
+    NODE_ENV: development
+    BILLING_ENABLED: "false"
+
+    # Container-side addresses. These deliberately override anything `env_file` below supplies:
+    # `apps/api/.env` names `localhost:5434`, which is right for a process on the host and wrong
+    # for one in this network, and compose resolves `environment` over `env_file`.
+    DATABASE_URL: postgres://moat8:moat8@postgres:5432/moat8
+    REDIS_URL: redis://redis:6379
+    OBJECT_STORAGE_ENDPOINT: http://minio:9000
+    OBJECT_STORAGE_BUCKET: moat8-delivery-buffer
+    OBJECT_STORAGE_ACCESS_KEY_ID: moat8
+    OBJECT_STORAGE_SECRET_ACCESS_KEY: moat8-minio
+
+    # **The origin the browser types**, which is whatever is serving the browser — never the api's
+    # own port. The CSRF check compares `Origin` against this on every cookie-authenticated write and
+    # denies a request that carries none, so reaching the api directly from a browser
+    # is a 403 by design, not a misconfiguration.
+    #
+    # The default is this stack's router. Under `--profile queue`, where Vite serves the browser,
+    # put `PUBLIC_ORIGIN=http://localhost:5173` in a `.env` at the repo root — see the header.
+    PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${MOAT8_WEB_PORT:-8080}}
+
+    # Not secrets — they are in a file in a public repository. They exist because a `SESSION_SECRET`
+    # short of 32 characters is refused and an absent one fails at the first sign-in rather than at
+    # boot. Override either through the environment if you want your local sessions to survive a
+    # colleague reading this file.
+    SESSION_SECRET: ${SESSION_SECRET:-local-docker-stack-session-secret-not-a-secret}
+    CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-local-docker-stack-credential-key-not-a-secret}
+
+    # A local directory pretending to be a provider. It ships in the production image and
+    # the boot refuses the variable outside development, so this line is only ever true here — and
+    # it is what lets the whole loop be exercised with no Google client at all.
+    FIXTURE_SOURCE_ENABLED: "true"
+
+    # Sign-in links go to the Mailpit below, over plain SMTP — the same development-only shape as
+    # the Fixture flag, refused outside development for the same reason. On the host, the matching
+    # three lines are in `apps/api/.env.example`.
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+    SMTP_PLAINTEXT: "true"
+    # ⚠ **The Vendored Extractors are *not* enabled here, and the boot is what enforces that**. `linear` reads through a forked Airweave Source
+    # class; the image now carries the fork itself, baked in at
+    # `/opt/airweave/backend` with `AIRWEAVE_BACKEND_DIR`/`AIRWEAVE_WORKER_PYTHON` already set — so no
+    # mount is needed to run one here, only:
+    #
+    #     VENDORED_SOURCES_ENABLED: "true"
+    # Google's four variables, and any override of the above, from the file `apps/api/.env.example`
+    # already documents. Optional: without it the stack still runs, and only the Google Sources are
+    # unconnectable — the same shape as a development boot on the host.
+  env_file:
+    - path: apps/api/.env
+      required: false
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    minio-init:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    mailpit:
+      condition: service_healthy
+
+services:
+  converter:
+    build:
+      context: .
+      dockerfile: apps/api/python/moat8_converter/Dockerfile
+    image: moat8-converter:local
+    container_name: moat8-app-converter
+    profiles: [queue, app]
+    network_mode: none
+    read_only: true
+    # read_only does not cover Docker's shared-memory, queue or PTY mounts.
+    tmpfs:
+      - /dev/shm:ro,noexec,nosuid,nodev,size=64k,mode=0555
+      - /dev/mqueue:ro,noexec,nosuid,nodev,size=64k,mode=0555
+      - /dev/pts:ro,noexec,nosuid,nodev,size=64k,mode=0555
+    # mq_open uses the IPC namespace even when /dev/mqueue is covered.
+    sysctls: { fs.mqueue.queues_max: "0" }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001:10001"
+    mem_limit: 1536m
+    cpus: 1
+    pids_limit: 16
+    environment: { CONVERTER_CHILDREN: "2" }
+    volumes: [converter-socket:/run/moat8-converter]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "python", "-m", "moat8_converter.health"] }
+
+  # ── Migrations, once, before anything boots ────────────────────────────────────────────────
+  #
+  # Its own entrypoint from the same image, and never on api boot: four roles racing a
+  # migration on rollout is a failure mode we can simply not have. It applies and exits; everything
+  # else waits for that exit to be a zero.
+  #
+  # In both profiles that run a role, and in neither that does not: the default state is *infra*, and
+  # requiring an image build to get a Postgres up would make the cheap state the expensive one. On
+  # the host, `pnpm --filter @moat8/api migrate` is the same code path.
+  migrate:
+    profiles: [queue, app]
+    image: moat8-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "apps/api/dist/main.migrate.js"]
+    environment:
+      <<: *server-env
+    env_file:
+      - path: apps/api/.env
+        required: false
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── The four roles  ──────────────────────────────────────────────────────────────
+  #
+  # `api` and `admin` are `app` alone: they are the two a developer most wants on the host, where a
+  # breakpoint works. `worker` and `cron` are in `queue` as well, because nobody debugs them and
+  # without them there is no refresh loop to watch.
+  api:
+    <<: *server
+    profiles: [app]
+    command: ["node", "apps/api/dist/main.api.js"]
+    ports:
+      # Published for curl, the CLI and the desktop app — **not** for the browser, which must use
+      # the router's origin or lose both its cookie and the CSRF check. Non-default host port, the
+      # same courtesy `docker-compose.dev.yml` extends: 3000 is usually the host's own dev api.
+      - "127.0.0.1:${MOAT8_API_PORT:-3100}:3000"
+    healthcheck:
+      # `GET /health` is liveness only — it touches no database and no queue, so it says this
+      # process is up and nothing about whether it can serve. There is no curl in `node:24-slim`.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # The internal surface, on its own port, and in a real deployment absent from every public
+  # ingress. Here it is bound to loopback: reachable from this laptop, from nowhere
+  # else on the network.
+  admin:
+    <<: *server
+    profiles: [app]
+    command: ["node", "apps/api/dist/main.admin.js"]
+    ports:
+      # One past the api's, so moving one moves the pair.
+      - "127.0.0.1:${MOAT8_ADMIN_PORT:-3101}:3001"
+
+  # The `refresh` queue's consumer. It is started by this entrypoint and by nothing else — all four
+  # roles share one `AppModule`, so a consumer that started itself would turn every api replica into
+  # a worker [main.worker.ts].
+  worker:
+    <<: *server
+    volumes: [converter-socket:/run/moat8-converter]
+    profiles: [queue, app]
+    command: ["node", "apps/api/dist/main.worker.js"]
+    # A read in flight is a person's files. Long enough for the pulse loop to finish one and stop
+    # asking for another; compose's default 10s would cut it.
+    stop_grace_period: 30s
+
+  # Three sweeps and nothing for warmth [main.cron.ts]: the Buffer's retention, expired sessions,
+  # expired setup codes.
+  cron:
+    <<: *server
+    profiles: [queue, app]
+    command: ["node", "apps/api/dist/main.cron.js"]
+
+  # ── The one origin ─────────────────────────────────────────────────────────────────────────
+  #
+  # The built SPA plus the routing table, generated from `apps/web/src/routing/api-prefixes.ts`.
+  # This is the address a person uses; everything the browser does goes through here.
+  #
+  # `app` only, and it has no `queue` twin on purpose: a router in front of an api that is not here
+  # would answer every API prefix with a 502, which reads as "the stack is broken" rather than "you
+  # are running the api on the host". Under `--profile queue` the browser's one origin is Vite's.
+  web:
+    image: moat8-web:local
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Plain HTTP on 80 inside the container. Nothing terminates TLS in this stack, which is why
+      # `NODE_ENV` is `development` — see the header.
+      SITE_ADDRESS: ":80"
+      API_UPSTREAM: api:3000
+      ASSET_ROOT: /srv
+      CLI_INSTALL_URL: ${CLI_INSTALL_URL:-}
+    ports:
+      # Move this and `PUBLIC_ORIGIN` follows it: the default origin above is built from the same
+      # variable, so the two cannot be set to disagree by editing one of them.
+      - "127.0.0.1:${MOAT8_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # ── The mailbox ────────────────────────────────────────────────────────────────────────────
+  #
+  # Mailpit: a relay that delivers nowhere and shows everything. The sign-in link is the one
+  # message this system sends, and without a relay a
+  # development boot prints it to stdout — which proves the link and says nothing about the mail:
+  # the subject, the text part, the button in dark mode. This is where a person reads the message.
+  #
+  # Default state, not a profile: the api on the host talks to it as readily as the one in
+  # `--profile app`. Plain SMTP, because Mailpit offers no `STARTTLS` without a certificate and a
+  # self-signed one would have to be trusted by a Node process on the host and in three containers
+  # — `SMTP_PLAINTEXT` is the cheaper honesty, fenced to development at boot [config.schema.ts].
+  #
+  #     http://localhost:8025          the inbox
+  #     localhost:1025                 SMTP, from the host; `mailpit:1025` from the stack
+  #
+  # Default ports, unlike the rest of this file: 1025 and 8025 were free on the machines this was
+  # built on. Nothing else here would move if they are not — override them below and in `.env`.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      # Keep what the last session sent; the default is memory only and `restart` would empty it.
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "127.0.0.1:${MOAT8_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MOAT8_MAILPIT_PORT:-8025}:8025"
+    volumes:
+      - moat8-local-mailpit:/data
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # ── The bucket ─────────────────────────────────────────────────────────────────────────────
+  #
+  # MinIO starts with no buckets, and the Delivery Buffer does not create its own: an object store
+  # that mints buckets on write is one typo away from writing a person's files somewhere nobody
+  # looks. One idempotent command, before anything can need it.
+  minio-init:
+    image: moat8-local/moat8-minio:local
+    pull_policy: never
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint:
+      [
+        "sh",
+        "-c",
+        "mc alias set local http://minio:9000 moat8 moat8-minio && mc mb --ignore-existing local/moat8-delivery-buffer",
+      ]
+
+volumes:
+  converter-socket:
+  moat8-local-mailpit:

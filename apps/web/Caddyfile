@@ -1,0 +1,162 @@
+# Generated from apps/web/src/routing/api-prefixes.ts — do not edit by hand.
+# The routing table is committed in this repository because a rule outside it is a rule no
+# test can see.
+
+{
+	# Caddy's default logger, which gets an http.log.error entry — the request's headers and full
+	# URI — whenever the api upstream fails. Filtered so no secret header (Telegram's webhook
+	# secret among them), client address or query reaches a log [telegram-connector spec §5].
+	log {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				resp_headers delete
+				request>remote_ip delete
+				request>client_ip delete
+				request>remote_port delete
+				request>remote_addr delete
+				request>tls delete
+				user_id delete
+				request>uri regexp `\?.*$` ""
+			}
+		}
+	}
+	# The edge Caddy reaches this one over a private Docker network. Trusting that hop keeps the
+	# X-Forwarded-For the edge wrote, so apps/api sees the caller and not the edge.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$SITE_ADDRESS} {
+	# The API prefix is handled first and does not fall back to index.html.
+
+	# everything apps/api answers — /api/device (Bearer), /api/dashboard (cookie), /api/auth, /api/oauth/callback [packages/contract/src/paths.ts]
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy {$API_UPSTREAM} {
+			header_down -x-moat8-assistant-grant
+		}
+	}
+
+	# GET /download/mac — rewritten to apps/api's own route and reverse-proxied, because resolving the current build needs a GitHub call apps/api already makes
+	@download_mac path /download/mac
+	handle @download_mac {
+		rewrite * /api/download/mac
+		reverse_proxy {$API_UPSTREAM}
+	}
+
+	# GET /download/windows — rewritten to apps/api to resolve the current Windows Installer from this deployment's desktop Release
+	@download_windows path /download/windows
+	handle @download_windows {
+		rewrite * /api/download/windows
+		reverse_proxy {$API_UPSTREAM}
+	}
+
+	# the in-app help assistant — a separate service, reached only after forward_auth against apps/api's session check
+	@assistant {
+		path /assistant/*
+		expression `{env.ASSISTANT_UPSTREAM} != "" && {env.ASSISTANT_SECRET} != ""`
+	}
+	handle @assistant {
+		# Nothing is served from this block, so nothing is permitted to it.
+		header content-security-policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		# As above, for the scan rules that look for this header by name.
+		header x-frame-options "DENY"
+		# There is no body to sniff, and the header costs nothing to state.
+		header x-content-type-options "nosniff"
+		# The same rule the app is served under; a miss should not leak more than a hit.
+		header referrer-policy "no-referrer"
+		# Identical to the app's, so a scan finds one answer on this origin rather than two.
+		header permissions-policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		route {
+			request_header -x-moat8-router-secret
+			request_header -x-moat8-account
+			request_header -x-moat8-assistant-grant
+			forward_auth {$API_UPSTREAM} {
+				uri /api/auth/session
+				copy_headers x-moat8-account x-moat8-assistant-grant
+			}
+			uri strip_prefix /assistant
+			reverse_proxy {env.ASSISTANT_UPSTREAM} {
+				header_up x-moat8-router-secret {env.ASSISTANT_SECRET}
+				header_up -Cookie
+			}
+		}
+	}
+
+	# The built SPA. The index fallback lives in this block alone — spec §4.1 — and the block is
+	# bounded by /app, so a path under no prefix at all cannot reach it either.
+	@app path /app /app/*
+	handle @app {
+		root * {$ASSET_ROOT}
+
+		@payment path /app/start /app/billing/pro /app/billing /app/billing/pay
+		@ordinary not path /app/start /app/billing/pro /app/billing /app/billing/pay
+		# The dashboard renders provider text and holds a session cookie for an API on its own origin [security-headers.ts].
+		header @ordinary content-security-policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		# The same statement as `frame-ancestors`, for the scan rules that still look for this one by name.
+		header x-frame-options "DENY"
+		# Serve every asset as the type it was built as.
+		header x-content-type-options "nosniff"
+		# A dashboard URL names somebody's Connection; the consent screen we hand off to has no business reading it.
+		header referrer-policy "no-referrer"
+		# The app asks for none of these, and saying so is what keeps it off the scan's Low list.
+		header permissions-policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# Paddle Sandbox and live checkout styles and frames are permitted only on payment routes.
+		header @payment content-security-policy "default-src 'none'; script-src 'self' https://cdn.paddle.com; style-src 'self' 'unsafe-inline' https://sandbox-cdn.paddle.com https://cdn.paddle.com; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://sandbox-buy.paddle.com https://buy.paddle.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+		# Hashed filenames: the name changes when the content does, so a year is safe. This is the
+		# path Vite's `base` emits into index.html — verify against dist/index.html, not against
+		# `build.assetsDir` alone.
+		@hashed path /app/assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+		# The shell is never cached. An SPA that caches its own index.html ships a permanent
+		# old version to somebody, and there is no cure once it is in a cache.
+		# Every path but the hashed ones: a deep link like /app/account is answered with index.html
+		# too, and without a header the browser caches it heuristically, old bundle and all.
+		@shell not path /app/assets/*
+		header @shell Cache-Control "no-store"
+
+		try_files {path} /app/index.html
+		file_server
+	}
+
+	# curl -fsSL <origin>/cli/install | sh — a 302 to the install.sh of this deployment's CLI releases repo; unset = the 404 below
+	@cli_install {
+		path /cli/install
+		expression `{env.CLI_INSTALL_URL} != ""`
+	}
+	handle @cli_install {
+		# A redirect has no body, so nothing is permitted to it.
+		header content-security-policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		# As above, for the scan rules that look for this header by name.
+		header x-frame-options "DENY"
+		# There is no body to sniff, and the header costs nothing to state.
+		header x-content-type-options "nosniff"
+		# The releases host has no business learning which page sent a browser there.
+		header referrer-policy "no-referrer"
+		# Identical to the rest of the origin, so a scan finds one answer here rather than two.
+		header permissions-policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		redir {env.CLI_INSTALL_URL} 302
+	}
+
+	# Use 404 for paths outside the application and API.
+	handle {
+		# Nothing is served from this block, so nothing is permitted to it.
+		header content-security-policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		# As above, for the scan rules that look for this header by name.
+		header x-frame-options "DENY"
+		# There is no body to sniff, and the header costs nothing to state.
+		header x-content-type-options "nosniff"
+		# The same rule the app is served under; a miss should not leak more than a hit.
+		header referrer-policy "no-referrer"
+		# Identical to the app's, so a scan finds one answer on this origin rather than two.
+		header permissions-policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		respond 404
+	}
+}
+

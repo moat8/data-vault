@@ -1,0 +1,86 @@
+# Overlay for docker-compose.local.yml; see apps/api/README.md for the watch loop.
+x-dev: &dev
+  image: moat8-dev:external-api
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  init: true
+  environment:
+    PUBLIC_ORIGIN: http://localhost:5173
+  env_file:
+    - path: .env.docker-watch
+      required: true
+  volumes:
+    - .:/app
+    - dev-root-modules:/app/node_modules
+    - dev-api-modules:/app/apps/api/node_modules
+    - dev-web-modules:/app/apps/web/node_modules
+    - dev-contract-modules:/app/packages/contract/node_modules
+    - dev-client-modules:/app/packages/client-core/node_modules
+    - dev-api-dist:/app/apps/api/dist
+    - dev-contract-dist:/app/packages/contract/dist
+
+services:
+  dev-build:
+    <<: *dev
+    profiles: [app]
+    command: [pnpm, exec, tsc, -b, apps/api, --force]
+    restart: "no"
+
+  compiler:
+    <<: *dev
+    profiles: [app]
+    command: [pnpm, exec, tsc, -b, apps/api, --watch, --preserveWatchOutput]
+    environment:
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: DynamicPriorityPolling
+    depends_on:
+      dev-build:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  migrate:
+    <<: *dev
+    depends_on:
+      dev-build:
+        condition: service_completed_successfully
+
+  api:
+    <<: *dev
+    command: [node, --watch, apps/api/dist/main.api.js]
+
+  admin:
+    <<: *dev
+    command: [node, --watch, apps/api/dist/main.admin.js]
+
+  worker:
+    <<: *dev
+    command: [node, --watch, apps/api/dist/main.worker.js]
+
+  cron:
+    <<: *dev
+    command: [node, --watch, apps/api/dist/main.cron.js]
+
+  web:
+    <<: *dev
+    command: [pnpm, --filter, "@moat8/web", exec, vite, --host, 0.0.0.0, --port, "5173", --strictPort]
+    environment:
+      MOAT8_PREVIEW_API_TARGET: http://api:3000
+    ports: !override
+      - "127.0.0.1:5173:5173"
+
+  converter:
+    container_name: moat8-external-api-converter
+
+  mailpit:
+    ports: !override
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  dev-root-modules:
+  dev-api-modules:
+  dev-web-modules:
+  dev-contract-modules:
+  dev-client-modules:
+  dev-api-dist:
+  dev-contract-dist:

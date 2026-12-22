@@ -1,0 +1,121 @@
+/**
+ * The five rules a CSS Module cannot own, and one it is refusing to inherit.
+ *
+ * Everything else in this app is a CSS Module scoped to a component. These are the exceptions:
+ * they apply to elements no component renders (`html`, `body`), to a pseudo-element selectors
+ * cannot reach from a module (`::placeholder` on an input a module *does* own is fine, but the
+ * default belongs here), and to the reset. All of them consume `tokens.css` — a value below that is
+ * not a `var()` is a bug.
+ */
+
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Light-only, as the landing is, and says so rather than letting a browser guess and half-invert
+   * form controls. Dark arrives by adding a token block and this value, not by editing components. */
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  /* Without it JetBrains Mono renders half a weight heavier on macOS than it does on the landing. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/**
+ * **The bare `a {}` rule from the v2 mockups is deliberately not kept.**
+ *
+ * The v2 mockup writes `a { color:#C24A22; text-decoration:none }`, which paints *every* anchor
+ * accent orange. In a static mockup every anchor is a link in prose, so that holds. In this app it
+ * does not: TanStack Router renders nav items, card titles and rows as `<a>` because that is what a
+ * client-side navigation is, and inheriting the mockup's rule would make "is this element a link"
+ * a *visual* decision that a routing decision silently changes.
+ *
+ * So the element resets to nothing and textual links opt in through `.link` below. Rejected:
+ * keeping the v2 mockup's rule and un-setting it on every navigation component — same result,
+ * except the failure mode is a new component nobody remembered to un-set.
+ */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/** A link in a sentence. The only place accent orange appears on text — underlined, as on the landing. */
+.link {
+  color: var(--accent-link);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--accent-link-hover);
+}
+
+/**
+ * Headings are Archivo, whatever module styles them — the landing's one rule about type. A module
+ * sets size and spacing; the face, weight and tracking come from here.
+ */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* Square, as the landing is: Safari and iOS round native controls unless told otherwise. */
+button,
+input,
+select,
+textarea {
+  border-radius: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+/**
+ * **No ring, anywhere.** A control in keyboard focus looks as it does under the pointer — each hover
+ * rule names `:focus-visible` beside it — and a field shows its caret and an ink border.
+ */
+:focus-visible {
+  outline: none;
+}
+
+/** `hidden` means hidden, whatever `display` a module class sets on the same element. */
+[hidden] {
+  display: none !important;
+}
+
+/**
+ * The v2 mockup animates one thing and assumes a machine that
+ * wants animation. This honours the setting that says otherwise; it is three lines and it is the
+ * difference between a dot that pulses and a person who cannot use the screen.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

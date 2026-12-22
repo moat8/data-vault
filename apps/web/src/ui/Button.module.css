@@ -1,0 +1,100 @@
+/**
+ * The landing's button: square, mono, uppercase and tracked out. `text-transform` is presentation
+ * only — the accessible name stays the sentence-case label from `copy.ts`.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  border: var(--border-width) solid transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ── Sizes ─────────────────────────────────────────────────────────────────────────────────── */
+
+.sizeMd {
+  padding: var(--space-6) var(--space-10);
+}
+
+.sizeSm {
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-xs);
+}
+
+/* A finger, not a cursor: 44px tall at any size. */
+@media (pointer: coarse) {
+  .button {
+    min-height: 44px;
+  }
+}
+
+/* ── Tones ─────────────────────────────────────────────────────────────────────────────────── */
+
+/* Orange with ink on it, as the landing's: white on this orange fails contrast. */
+.primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.primary:hover:not(:disabled),
+.primary:focus-visible {
+  background: var(--accent-hover);
+}
+
+.secondary {
+  background: var(--bg-surface);
+  border-color: var(--border-control);
+  color: var(--text-control);
+}
+
+.secondary:hover:not(:disabled),
+.secondary:focus-visible {
+  background: var(--bg-control-hover);
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+/**
+ * Destructive, and the only consumer in this build is Disconnect. It is an outline
+ * rather than a filled red button: the confirmation dialog is where the weight belongs, and a
+ * screen full of solid red is a screen that has told a person to stop reading warnings.
+ */
+.danger {
+  background: var(--bg-surface);
+  border-color: var(--border-control);
+  color: var(--status-danger-fg);
+}
+
+.danger:hover:not(:disabled),
+.danger:focus-visible {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-fg);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.ghost:hover:not(:disabled),
+.ghost:focus-visible {
+  background: var(--bg-control-hover);
+  color: var(--text-control);
+}

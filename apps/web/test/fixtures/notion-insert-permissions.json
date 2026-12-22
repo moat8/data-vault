@@ -1,0 +1,30 @@
+{
+  "enabled": true,
+  "families": [
+    {
+      "family": "insert-content",
+      "description": "Create Notion pages and append blocks",
+      "flow": "oauth",
+      "instructions": "Ask the integration maintainer to enable Insert content in the same public Notion integration while keeping Read content for synchronization. Read content, Insert content and Update content are independent capabilities, not alternatives. Then reauthorize this same Connection with the same workspace and person, and share the destination page or data source parent with the integration. Sharing does not enable Insert content. Capabilities may remain unknown after reauthorization; empty OAuth scopes do not prove access. Expired or revoked access requires sign-in again; it cannot renew automatically.",
+      "profiles": [
+        {
+          "id": "insert-content",
+          "description": "Reauthorize after maintainer enables Insert content and parent sharing",
+          "requested_scopes": [],
+          "requirements": {
+            "any_of": [
+              {
+                "all": [
+                  {
+                    "kind": "provider_capability",
+                    "value": "Insert content"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

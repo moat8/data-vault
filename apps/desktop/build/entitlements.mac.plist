@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!--
+    The hardened runtime is mandatory for notarization, and V8 cannot run under it without
+    these three: it JITs, it maps that JIT'd code as writable-then-executable, and Electron
+    reads its own DYLD variables while launching helpers.
+  -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <true/>
+
+  <!--
+    Device tokens live in the login keychain via `safeStorage`, which needs no entitlement —
+    it uses the app's default keychain access group automatically.
+
+    There is deliberately NO `keychain-access-groups` key here. That entitlement is for
+    *sharing* keychain items between apps of one team, which this app does not do, and it is
+    a *restricted* entitlement: AMFI expects a provisioning profile to authorise it, a
+    Developer ID app has none, so its presence makes the signature fail validation at launch
+    — the app installs and passes Gatekeeper but dies with a RunningBoard spawn error. An
+    empty `<array/>` still counts as present. See docs/releasing-the-desktop-app.md.
+
+    Also no `app-sandbox` key: sandboxing is for the Mac App Store, and it would cut the app
+    off from the arbitrary folder the user picks for their Local Vault.
+  -->
+</dict>
+</plist>

@@ -1,0 +1,53 @@
+{
+  "name": "@moat8/desktop",
+  "version": "0.1.8",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "productName": "Moat8 Data Vault",
+  "description": "Keep your Vaults on this machine",
+  "author": "Moat8 Data Vault",
+  "type": "module",
+  "main": "./dist/main/main.cjs",
+  "scripts": {
+    "build": "tsc -b && node scripts/bundle.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "clean": "tsc -b --clean",
+    "start": "pnpm run build && electron .",
+    "smoke": "pnpm run build && electron . --smoke-test",
+    "pack": "node scripts/package.mjs --dir",
+    "dist": "node scripts/package.mjs",
+    "release:macos:doctor": "node scripts/release.mjs macos doctor",
+    "release:macos:certificates": "node scripts/release.mjs macos certificates",
+    "release:macos:clean": "node scripts/release.mjs macos clean",
+    "release:macos:all": "node scripts/release.mjs macos all",
+    "release:macos:build": "node scripts/release.mjs macos build",
+    "release:macos:sign": "node scripts/release.mjs macos sign",
+    "release:macos:notarize": "node scripts/release.mjs macos notarize",
+    "release:macos:staple": "node scripts/release.mjs macos staple",
+    "release:macos:installers": "node scripts/release.mjs macos installers",
+    "release:macos:notarize-installers": "node scripts/release.mjs macos notarize-installers",
+    "release:macos:publish": "node scripts/release.mjs macos publish",
+    "release:macos:status": "node scripts/release.mjs macos status",
+    "release:windows:doctor": "node scripts/release.mjs windows doctor",
+    "release:windows:clean": "node scripts/release.mjs windows clean",
+    "release:windows:build": "node scripts/release.mjs windows build",
+    "release:windows:publish": "node scripts/release.mjs windows publish",
+    "release:windows:status": "node scripts/release.mjs windows status",
+    "release:windows:all": "node scripts/release.mjs windows all",
+    "release:macos:finalize": "node scripts/release.mjs macos finalize",
+    "release:windows:finalize": "node scripts/release.mjs windows finalize"
+  },
+  "dependencies": {
+    "@moat8/client-core": "workspace:*",
+    "@moat8/contract": "workspace:*",
+    "electron-updater": "^6.8.12",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "electron": "^43.8.3",
+    "electron-builder": "^26.18.1"
+  }
+}

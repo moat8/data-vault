@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Moat8 · Platform API demo</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header class="masthead"><a class="brand" href="/">moat8<span> / developer demo</span></a><span class="badge">LOCAL APP</span></header>
+      <section class="intro">
+        <p class="eyebrow">PLATFORM API PLAYGROUND</p>
+        <h1>One account.<br>The whole connection flow.</h1>
+        <p class="lead">Authorize the application, inspect Connections and issue an Application Device token.</p>
+        <div class="status"><span id="status-dot" class="dot"></span><span id="status" role="status">Checking the connection…</span></div>
+      </section>
+
+      <p id="error" class="notice error" role="alert" hidden></p>
+      <p id="message" class="notice" role="status" hidden></p>
+
+      <section class="card" aria-labelledby="account-title">
+        <div class="section-heading"><span class="step">01</span><div><h2 id="account-title">Connect an account</h2><p>Choose scopes and authorize with Moat8.</p></div></div>
+        <dl class="environment"><div><dt>Moat8 server</dt><dd id="origin">—</dd></div><div><dt>OAuth callback</dt><dd id="callback">—</dd></div></dl>
+        <form id="connect-form">
+          <fieldset id="scope-options"><legend>Requested scopes</legend>
+            <label class="checkbox"><input type="checkbox" name="scopes" value="connections:read" checked><span><strong>connections:read</strong><small>View connected Sources</small></span></label>
+            <label class="checkbox"><input type="checkbox" name="scopes" value="devices:create" checked><span><strong>devices:create</strong><small>Create an Application Device</small></span></label>
+          </fieldset>
+          <div class="actions"><button id="connect" type="submit" disabled>Connect Moat8 <span aria-hidden="true">↗</span></button><button id="disconnect" type="button" class="secondary" hidden>Disconnect and revoke Devices</button></div>
+          <p id="grant" class="hint" hidden></p>
+          <p class="hint">To switch accounts or scopes, disconnect the application first.</p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="connections-title">
+        <div class="section-heading"><span class="step">02</span><div><h2 id="connections-title">Connections</h2><p>Sources connected to the authorized account.</p></div></div>
+        <button id="refresh" type="button" class="secondary" disabled>Refresh</button>
+        <p id="connections-empty" class="empty">Connect an account with connections:read access.</p>
+        <div id="connections-table" class="table-wrap" hidden><table><thead><tr><th scope="col">Name / ID</th><th scope="col">Source</th><th scope="col">Status</th></tr></thead><tbody id="connections"></tbody></table></div>
+      </section>
+
+      <section class="card" aria-labelledby="device-title">
+        <div class="section-heading"><span class="step">03</span><div><h2 id="device-title">Create a Device token</h2><p>Get a Setup code first, then exchange it for a Device token.</p></div></div>
+        <div class="device-policy"><span>kind <strong>application</strong></span><span>sources <strong>all</strong></span></div>
+        <p class="hint">The Platform API grants access to all Sources. The Device type is fixed; Source selection and filters are not supported.</p>
+        <div class="device-steps">
+          <form id="setup-form"><fieldset id="setup-fields" disabled><legend>1. Issue a Setup code</legend>
+            <label for="setup-name">Device name <span class="optional">optional</span></label>
+            <input id="setup-name" name="device_name" maxlength="80" placeholder="Platform demo" autocomplete="off">
+            <p class="hint">Up to 80 characters.</p>
+            <button type="submit">Get a Setup code</button>
+          </fieldset>
+          <div id="setup-result" class="result" hidden><label for="setup-code">Setup code</label><textarea id="setup-code" rows="2" readonly spellcheck="false"></textarea><p id="setup-expiry" class="hint"></p></div></form>
+          <form id="redeem-form"><fieldset id="redeem-fields" disabled><legend>2. Register the Device</legend>
+            <label for="redeem-code">Setup code</label><input id="redeem-code" name="code" required autocomplete="off" spellcheck="false" placeholder="Code from step 1">
+            <label for="device-name">Device name at registration</label><input id="device-name" name="device_name" required maxlength="120" value="Platform demo" autocomplete="off">
+            <p class="hint">Up to 120 characters. If a name was set when the Setup code was issued, the API uses that one. The code works once.</p>
+            <details><summary>Client metadata <span class="optional">optional</span></summary><div class="metadata">
+              <label for="client-name">Client name</label><input id="client-name" name="client_name" maxlength="80" autocomplete="off" placeholder="Up to 80 characters">
+              <label for="client-version">Client version</label><input id="client-version" name="client_version" maxlength="40" autocomplete="off" placeholder="Up to 40 characters">
+              <label for="client-platform">Platform</label><input id="client-platform" name="platform" maxlength="60" autocomplete="off" placeholder="Up to 60 characters">
+            </div></details>
+            <button type="submit">Create Device token</button>
+          </fieldset></form>
+        </div>
+        <div id="token-result" class="result token-result" hidden><div class="token-heading"><label for="device-token">Device access token</label><button id="copy-token" class="secondary small" type="button">Copy</button></div><textarea id="device-token" rows="4" readonly spellcheck="false" autocomplete="off"></textarea><p id="vault-id" class="hint"></p><p class="hint">Save the token now. It gives the Device access to the Vault. Disconnecting the application revokes this authorization and all its Application Devices.</p></div>
+      </section>
+      <footer>Moat8 Platform API · Local demo · The application secret stays on the backend</footer>
+    </main>
+  </body>
+</html>

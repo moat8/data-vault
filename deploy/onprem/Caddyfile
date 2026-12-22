@@ -1,0 +1,22 @@
+# The edge of an on-prem stack: the certificate, HSTS and `/`. Everything else is the `web`
+# container's generated routing table (apps/web/Caddyfile), which this file must not repeat.
+# install.sh sets the three variables in .env; `MOAT8_TLS` picks one of the two snippets.
+
+# A certificate Caddy obtains itself. HSTS only here: with a company's own CA that a browser
+# does not know, HSTS would take away the one button that lets a person through.
+(tls_letsencrypt) {
+	tls {$MOAT8_ACME_EMAIL}
+	header Strict-Transport-Security "max-age=86400"
+}
+
+# The customer's own certificate: full chain and key, in /opt/moat8/certs.
+(tls_files) {
+	tls /certs/cert.pem /certs/key.pem
+}
+
+{$MOAT8_DOMAIN} {
+	import tls_{$MOAT8_TLS}
+	# Exactly `/`: the app owns `/app` and `/api`, and any other path stays the router's 404.
+	redir / /app/
+	reverse_proxy web:80
+}

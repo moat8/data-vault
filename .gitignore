@@ -1,0 +1,55 @@
+# Secrets — never commit
+*.json
+!package.json
+!package-lock.json
+!tsconfig*.json
+!.vscode/*.json
+# Drizzle's migration journal and schema snapshots. Not optional and not generated output: the
+# migrator reads `_journal.json` to know what to apply, and `drizzle-kit generate` diffs against
+# the snapshots — an untracked `apps/api/drizzle/meta/` means `migrate` fails in the image and the
+# next migration is generated against nothing.
+!apps/api/drizzle/meta/*.json
+# Generated API documents are checked against the router.
+!apps/api/openapi/*.json
+# The captured `config_schema` of every registered Source, which `apps/api`'s
+# `catalog-config-schemas.test.ts` holds against the live registry and `apps/web`'s form tests read
+# as their input. It is the fixture whose staleness is meant to fail a build when a Source is added
+# — and a fixture the blanket rule above kept untracked breaks that build on a fresh clone instead,
+# with an ENOENT that says nothing about the Source somebody forgot.
+!apps/web/test/fixtures/*.json
+!apps/api/test/fixtures/source-operations.json
+# Pinned public Google Docs schema input; used only by the local generators.
+!scripts/schemas/google-docs-v1-20261028.json
+# Pinned public Notion request definitions; no account data or credentials.
+!scripts/schemas/notion-insert-2026-03-11.json
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-types/
+dist-types-renderer/
+release/
+*.tsbuildinfo
+# electron-builder packs the app into a tarball on its way to an installer (~120 MB).
+*.tgz
+# The official Node runtimes the CLI's binary build downloads for its targets, with their
+# `SHASUMS256.txt` (~50 MB a target). A cache, re-verified on every build — never a source.
+apps/cli/.node-cache/
+
+# Browser test output.
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/test/browser/.harness/
+
+# Python bytecode.
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store

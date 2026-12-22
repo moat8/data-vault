@@ -1,0 +1,73 @@
+{
+  "name": "moat8-data-vault",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=24.22.1 <25"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "clean": "tsc -b --clean",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cli": "tsc -b apps/cli && node apps/cli/dist/main.js",
+    "web": "pnpm --filter @moat8/web dev",
+    "demo:transactions": "pnpm --filter @moat8/web exec vite --config vite.transactions-demo.config.ts --host 127.0.0.1 --port 5187 --strictPort",
+    "demo:platform": "node --env-file-if-exists=examples/platform-demo/.env examples/platform-demo/server.mjs",
+    "test:platform-demo": "node --test examples/platform-demo/test/*.test.mjs",
+    "preview:subscription": "pnpm --filter @moat8/web exec vite --config vite.subscription-preview.config.ts",
+    "//router-config": "Regenerates the committed `apps/web/Caddyfile` from `api-prefixes.ts`. It lives here rather than in `apps/web` because `esbuild` is a root devDependency, and it is esbuild rather than node's own type stripping because the repo writes `./x.js` for `./x.ts` and only a bundler resolves that. `apps/web/test/routing-table.test.ts` fails when the committed file is not what this prints.",
+    "router-config": "esbuild apps/web/src/routing/main.router-config.ts --bundle --format=esm --platform=node --log-level=warning | node --input-type=module > apps/web/Caddyfile"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.1",
+    "jsdom": "^30.0.1",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.12"
+  },
+  "//multer-override": "@nestjs/platform-express 11.x pins multer 2.2.0. Keep multer >=2.5.0 for GHSA-q7qp-rjg7-q26m and earlier DoS fixes; drop the override once the Nest line we are on ships multer >=2.5.0.",
+  "//proxy-addr-override": "express 5.2.1 (under @nestjs/platform-express 11.x) pins proxy-addr 2.0.7, which audit flags as critical (GHSA-jqcg-44mw-7w3h). Drop the override once express ships proxy-addr >=2.0.8.",
+  "//jsdom-undici-override": "jsdom 30.0.1 locked undici 8.10.0; keep jsdom's undici 8 line at >=8.12.2 for GHSA-2m5v-pch6-74hx and sibling undici 8 advisories without touching apps/api's undici 7 pin or desktop's undici 6.",
+  "//css-tree-source-map-js-override": "css-tree 3.2.1 (under jsdom 30) locked source-map-js 1.2.1; keep it >=1.2.2 within major 1 for GHSA-68fv-2mgg-jv7q.",
+  "//drizzle-kit-esbuild-override": "drizzle-kit 0.31.x pulls @esbuild-kit/core-utils 3.3.2, which pins esbuild ~0.18.20 (GHSA-67mh-4wv8-2f99). It only calls transform/transformSync/version; override to ^0.25.0 to match drizzle-kit's own esbuild line until drizzle-kit drops @esbuild-kit/esm-loader.",
+  "//desktop-overrides": "Same-major security overrides for desktop build/update chain (electron-builder / electron-updater). Scoped per major line so each parent stays on its declared major.",
+  "//minimatch-override": "Cross-major override (9.x/10.x -> 11.x) for app-builder-lib and @electron/universal to close GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4; both use Minimatch/minimatch APIs verified compatible with 11.x.",
+  "//tar-override": "Cross-major override (7.x -> 8.x) for app-builder-lib to close 23 tar advisories (through GHSA-7c32-79xj-j3jp); app-builder-lib only calls Promise-based tar.extract({ file, cwd, strip }) and tar.create({ file, portable, cwd, prefix }, [dir]).",
+  "//node-gyp-override": "Cross-major override (12.x -> 13.2.0) for @electron/rebuild so node-gyp uses tar 8.x natively (node-gyp 12's stream pipeline breaks on tar 8; node-gyp 13's only breaking change is Node >=22.22.2 / >=24.15.0, satisfied by our Node >=24.22.1 engine pin). Scope node-gyp>undici to >=8.12.2.",
+  "//glob-asar-override": "Cross-major overrides for app-builder-lib (@electron/asar 3->4.3.x, @electron/universal 2->3.0.x) to pull glob >=14.0.6 (GHSA-c6wh-w8c3-cv3g); app-builder-lib already loads both via ESM dynamicImport with named exports. Drop when electron-builder v27 ships @electron/asar 4 and @electron/universal 3.",
+  "//electron-winstaller-override": "Remove unused Squirrel.Windows packager (which pulls temp -> rimraf 2.6.3 -> glob 7.2.3, GHSA-c6wh-w8c3-cv3g); we ship NSIS on Windows and winPackager only loads electron-builder-squirrel-windows for the squirrel target. Drop if Squirrel.Windows is ever enabled or once electron-builder drops it.",
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "electron"],
+    "overrides": {
+      "multer": "^2.5.0",
+      "proxy-addr": "^2.0.8",
+      "jsdom>undici": "^8.12.2",
+      "css-tree>source-map-js": "^1.2.2",
+      "@esbuild-kit/core-utils>esbuild": "^0.25.0",
+      "cross-spawn@^7": "^7.1.1",
+      "fast-uri@^3": "^3.1.9",
+      "undici@^6": "^6.29.1",
+      "brace-expansion@^1": "^1.1.21",
+      "brace-expansion@^2": "^2.1.7",
+      "brace-expansion@^5": "^5.0.12",
+      "http-cache-semantics": "^4.3.0",
+      "parse5@^8": "^8.1.1",
+      "semver@^5": "^5.7.3",
+      "semver@^6": "^6.3.2",
+      "semver@^7": "^7.8.6",
+      "app-builder-lib>minimatch": "^11.0.8",
+      "@electron/universal>minimatch": "^11.0.8",
+      "app-builder-lib>tar": "^8.0.2",
+      "@electron/rebuild>node-gyp": "^13.2.0",
+      "node-gyp>undici": "^8.12.2",
+      "app-builder-lib>@electron/asar": "^4.3.2",
+      "app-builder-lib>@electron/universal": "^3.0.6",
+      "electron-builder-squirrel-windows>electron-winstaller": "-"
+    }
+  }
+}

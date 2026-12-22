@@ -1,0 +1,4710 @@
+{
+  "version": "2026-03-11",
+  "references": [
+    "https://developers.notion.com/reference/post-page",
+    "https://developers.notion.com/reference/patch-block-children"
+  ],
+  "schemas": {
+    "annotationRequest": {
+      "type": "object",
+      "properties": {
+        "bold": {
+          "type": "boolean",
+          "description": "Whether the text is formatted as bold."
+        },
+        "italic": {
+          "type": "boolean",
+          "description": "Whether the text is formatted as italic."
+        },
+        "strikethrough": {
+          "type": "boolean",
+          "description": "Whether the text is formatted with a strikethrough."
+        },
+        "underline": {
+          "type": "boolean",
+          "description": "Whether the text is formatted with an underline."
+        },
+        "code": {
+          "type": "boolean",
+          "description": "Whether the text is formatted as code."
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor",
+          "description": "The color of the text."
+        }
+      }
+    },
+    "apiColor": {
+      "type": "string",
+      "enum": [
+        "default",
+        "gray",
+        "brown",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "purple",
+        "pink",
+        "red",
+        "default_background",
+        "gray_background",
+        "brown_background",
+        "orange_background",
+        "yellow_background",
+        "green_background",
+        "blue_background",
+        "purple_background",
+        "pink_background",
+        "red_background"
+      ],
+      "description": "One of: `default`, `gray`, `brown`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `red`, `default_background`, `gray_background`, `brown_background`, `orange_background`, `yellow_background`, `green_background`, `blue_background`, `purple_background`, `pink_background`, `red_background`"
+    },
+    "blockObjectRequest": {
+      "anyOf": [
+        {
+          "title": "Embed",
+          "type": "object",
+          "properties": {
+            "embed": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/mediaContentWithUrlAndCaptionRequest"
+                },
+                {
+                  "$ref": "#/components/schemas/embedFileUploadRequest"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "embed"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "embed"
+          ]
+        },
+        {
+          "title": "Bookmark",
+          "type": "object",
+          "properties": {
+            "bookmark": {
+              "$ref": "#/components/schemas/mediaContentWithUrlAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "bookmark"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bookmark"
+          ]
+        },
+        {
+          "title": "Image",
+          "type": "object",
+          "properties": {
+            "image": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "image"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "image"
+          ]
+        },
+        {
+          "title": "Video",
+          "type": "object",
+          "properties": {
+            "video": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "video"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "video"
+          ]
+        },
+        {
+          "title": "Pdf",
+          "type": "object",
+          "properties": {
+            "pdf": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "pdf"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "pdf"
+          ]
+        },
+        {
+          "title": "File",
+          "type": "object",
+          "properties": {
+            "file": {
+              "$ref": "#/components/schemas/mediaContentWithFileNameAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ]
+        },
+        {
+          "title": "Audio",
+          "type": "object",
+          "properties": {
+            "audio": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "audio"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "audio"
+          ]
+        },
+        {
+          "title": "Code",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "language": {
+                  "$ref": "#/components/schemas/languageRequest"
+                },
+                "caption": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text",
+                "language"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "code"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "title": "Equation",
+          "type": "object",
+          "properties": {
+            "equation": {
+              "$ref": "#/components/schemas/contentWithExpressionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "equation"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "equation"
+          ]
+        },
+        {
+          "title": "Divider",
+          "type": "object",
+          "properties": {
+            "divider": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "divider"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "divider"
+          ]
+        },
+        {
+          "title": "Breadcrumb",
+          "type": "object",
+          "properties": {
+            "breadcrumb": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "breadcrumb"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "breadcrumb"
+          ]
+        },
+        {
+          "title": "Tab",
+          "type": "object",
+          "properties": {
+            "tab": {
+              "$ref": "#/components/schemas/tabRequestWithNestedTabItemChildren"
+            },
+            "type": {
+              "type": "string",
+              "const": "tab"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tab"
+          ]
+        },
+        {
+          "title": "Table Of Contents",
+          "type": "object",
+          "properties": {
+            "table_of_contents": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                }
+              },
+              "additionalProperties": false
+            },
+            "type": {
+              "type": "string",
+              "const": "table_of_contents"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table_of_contents"
+          ]
+        },
+        {
+          "title": "Link To Page",
+          "type": "object",
+          "properties": {
+            "link_to_page": {
+              "anyOf": [
+                {
+                  "title": "Page Id",
+                  "type": "object",
+                  "properties": {
+                    "page_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "page_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "page_id"
+                  ]
+                },
+                {
+                  "title": "Database Id",
+                  "type": "object",
+                  "properties": {
+                    "database_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "database_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "database_id"
+                  ]
+                },
+                {
+                  "title": "Comment Id",
+                  "type": "object",
+                  "properties": {
+                    "comment_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "comment_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "comment_id"
+                  ]
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "link_to_page"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "link_to_page"
+          ]
+        },
+        {
+          "title": "Table Row",
+          "type": "object",
+          "properties": {
+            "table_row": {
+              "$ref": "#/components/schemas/contentWithTableRowRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "table_row"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table_row"
+          ]
+        },
+        {
+          "title": "Table",
+          "type": "object",
+          "properties": {
+            "table": {
+              "$ref": "#/components/schemas/tableRequestWithTableRowChildren"
+            },
+            "type": {
+              "type": "string",
+              "const": "table"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table"
+          ]
+        },
+        {
+          "title": "Column List",
+          "type": "object",
+          "properties": {
+            "column_list": {
+              "$ref": "#/components/schemas/columnListRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "column_list"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "column_list"
+          ]
+        },
+        {
+          "title": "Column",
+          "type": "object",
+          "properties": {
+            "column": {
+              "$ref": "#/components/schemas/columnWithChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "column"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "column"
+          ]
+        },
+        {
+          "title": "Heading 1",
+          "type": "object",
+          "properties": {
+            "heading_1": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "is_toggleable": {
+                  "type": "boolean"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_1"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_1"
+          ]
+        },
+        {
+          "title": "Heading 2",
+          "type": "object",
+          "properties": {
+            "heading_2": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "is_toggleable": {
+                  "type": "boolean"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_2"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_2"
+          ]
+        },
+        {
+          "title": "Heading 3",
+          "type": "object",
+          "properties": {
+            "heading_3": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "is_toggleable": {
+                  "type": "boolean"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_3"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_3"
+          ]
+        },
+        {
+          "title": "Heading 4",
+          "type": "object",
+          "properties": {
+            "heading_4": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "is_toggleable": {
+                  "type": "boolean"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_4"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_4"
+          ]
+        },
+        {
+          "title": "Paragraph",
+          "type": "object",
+          "properties": {
+            "paragraph": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "icon": {
+                  "$ref": "#/components/schemas/pageIconRequest"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "paragraph"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "paragraph"
+          ]
+        },
+        {
+          "title": "Bulleted List Item",
+          "type": "object",
+          "properties": {
+            "bulleted_list_item": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "bulleted_list_item"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bulleted_list_item"
+          ]
+        },
+        {
+          "title": "Numbered List Item",
+          "type": "object",
+          "properties": {
+            "numbered_list_item": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "numbered_list_item"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "numbered_list_item"
+          ]
+        },
+        {
+          "title": "Quote",
+          "type": "object",
+          "properties": {
+            "quote": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "quote"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "quote"
+          ]
+        },
+        {
+          "title": "To Do",
+          "type": "object",
+          "properties": {
+            "to_do": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                },
+                "checked": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "to_do"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "to_do"
+          ]
+        },
+        {
+          "title": "Toggle",
+          "type": "object",
+          "properties": {
+            "toggle": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "toggle"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "toggle"
+          ]
+        },
+        {
+          "title": "Template",
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "template"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "template"
+          ]
+        },
+        {
+          "title": "Callout",
+          "type": "object",
+          "properties": {
+            "callout": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "icon": {
+                  "$ref": "#/components/schemas/pageIconRequest"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "callout"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "callout"
+          ]
+        },
+        {
+          "title": "Synced Block",
+          "type": "object",
+          "properties": {
+            "synced_block": {
+              "type": "object",
+              "properties": {
+                "synced_from": {
+                  "title": "Block Id",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "block_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "block_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "block_id"
+                  ]
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "synced_from"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "synced_block"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "synced_block"
+          ]
+        }
+      ]
+    },
+    "blockObjectRequestWithoutChildren": {
+      "anyOf": [
+        {
+          "title": "Embed",
+          "type": "object",
+          "properties": {
+            "embed": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/mediaContentWithUrlAndCaptionRequest"
+                },
+                {
+                  "$ref": "#/components/schemas/embedFileUploadRequest"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "embed"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "embed"
+          ]
+        },
+        {
+          "title": "Bookmark",
+          "type": "object",
+          "properties": {
+            "bookmark": {
+              "$ref": "#/components/schemas/mediaContentWithUrlAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "bookmark"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bookmark"
+          ]
+        },
+        {
+          "title": "Image",
+          "type": "object",
+          "properties": {
+            "image": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "image"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "image"
+          ]
+        },
+        {
+          "title": "Video",
+          "type": "object",
+          "properties": {
+            "video": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "video"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "video"
+          ]
+        },
+        {
+          "title": "Pdf",
+          "type": "object",
+          "properties": {
+            "pdf": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "pdf"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "pdf"
+          ]
+        },
+        {
+          "title": "File",
+          "type": "object",
+          "properties": {
+            "file": {
+              "$ref": "#/components/schemas/mediaContentWithFileNameAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ]
+        },
+        {
+          "title": "Audio",
+          "type": "object",
+          "properties": {
+            "audio": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "audio"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "audio"
+          ]
+        },
+        {
+          "title": "Code",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "language": {
+                  "$ref": "#/components/schemas/languageRequest"
+                },
+                "caption": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text",
+                "language"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "code"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "title": "Equation",
+          "type": "object",
+          "properties": {
+            "equation": {
+              "$ref": "#/components/schemas/contentWithExpressionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "equation"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "equation"
+          ]
+        },
+        {
+          "title": "Divider",
+          "type": "object",
+          "properties": {
+            "divider": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "divider"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "divider"
+          ]
+        },
+        {
+          "title": "Breadcrumb",
+          "type": "object",
+          "properties": {
+            "breadcrumb": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "breadcrumb"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "breadcrumb"
+          ]
+        },
+        {
+          "title": "Tab",
+          "type": "object",
+          "properties": {
+            "tab": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "tab"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tab"
+          ]
+        },
+        {
+          "title": "Table Of Contents",
+          "type": "object",
+          "properties": {
+            "table_of_contents": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                }
+              },
+              "additionalProperties": false
+            },
+            "type": {
+              "type": "string",
+              "const": "table_of_contents"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table_of_contents"
+          ]
+        },
+        {
+          "title": "Link To Page",
+          "type": "object",
+          "properties": {
+            "link_to_page": {
+              "anyOf": [
+                {
+                  "title": "Page Id",
+                  "type": "object",
+                  "properties": {
+                    "page_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "page_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "page_id"
+                  ]
+                },
+                {
+                  "title": "Database Id",
+                  "type": "object",
+                  "properties": {
+                    "database_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "database_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "database_id"
+                  ]
+                },
+                {
+                  "title": "Comment Id",
+                  "type": "object",
+                  "properties": {
+                    "comment_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "comment_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "comment_id"
+                  ]
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "link_to_page"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "link_to_page"
+          ]
+        },
+        {
+          "title": "Table Row",
+          "type": "object",
+          "properties": {
+            "table_row": {
+              "$ref": "#/components/schemas/contentWithTableRowRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "table_row"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table_row"
+          ]
+        },
+        {
+          "title": "Heading 1",
+          "type": "object",
+          "properties": {
+            "heading_1": {
+              "$ref": "#/components/schemas/headerContentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_1"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_1"
+          ]
+        },
+        {
+          "title": "Heading 2",
+          "type": "object",
+          "properties": {
+            "heading_2": {
+              "$ref": "#/components/schemas/headerContentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_2"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_2"
+          ]
+        },
+        {
+          "title": "Heading 3",
+          "type": "object",
+          "properties": {
+            "heading_3": {
+              "$ref": "#/components/schemas/headerContentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_3"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_3"
+          ]
+        },
+        {
+          "title": "Heading 4",
+          "type": "object",
+          "properties": {
+            "heading_4": {
+              "$ref": "#/components/schemas/headerContentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_4"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_4"
+          ]
+        },
+        {
+          "title": "Paragraph",
+          "type": "object",
+          "properties": {
+            "paragraph": {
+              "$ref": "#/components/schemas/contentWithRichTextColorAndIconRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "paragraph"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "paragraph"
+          ]
+        },
+        {
+          "title": "Bulleted List Item",
+          "type": "object",
+          "properties": {
+            "bulleted_list_item": {
+              "$ref": "#/components/schemas/contentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "bulleted_list_item"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bulleted_list_item"
+          ]
+        },
+        {
+          "title": "Numbered List Item",
+          "type": "object",
+          "properties": {
+            "numbered_list_item": {
+              "$ref": "#/components/schemas/contentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "numbered_list_item"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "numbered_list_item"
+          ]
+        },
+        {
+          "title": "Quote",
+          "type": "object",
+          "properties": {
+            "quote": {
+              "$ref": "#/components/schemas/contentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "quote"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "quote"
+          ]
+        },
+        {
+          "title": "To Do",
+          "type": "object",
+          "properties": {
+            "to_do": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "checked": {
+                  "type": "boolean"
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "to_do"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "to_do"
+          ]
+        },
+        {
+          "title": "Toggle",
+          "type": "object",
+          "properties": {
+            "toggle": {
+              "$ref": "#/components/schemas/contentWithRichTextAndColorRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "toggle"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "toggle"
+          ]
+        },
+        {
+          "title": "Template",
+          "type": "object",
+          "properties": {
+            "template": {
+              "$ref": "#/components/schemas/contentWithRichTextRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "template"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "template"
+          ]
+        },
+        {
+          "title": "Callout",
+          "type": "object",
+          "properties": {
+            "callout": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "icon": {
+                  "$ref": "#/components/schemas/pageIconRequest"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "callout"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "callout"
+          ]
+        },
+        {
+          "title": "Synced Block",
+          "type": "object",
+          "properties": {
+            "synced_block": {
+              "type": "object",
+              "properties": {
+                "synced_from": {
+                  "title": "Block Id",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "block_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "block_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "block_id"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "synced_from"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "synced_block"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "synced_block"
+          ]
+        }
+      ]
+    },
+    "blockObjectWithSingleLevelOfChildrenRequest": {
+      "anyOf": [
+        {
+          "title": "Embed",
+          "type": "object",
+          "properties": {
+            "embed": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/mediaContentWithUrlAndCaptionRequest"
+                },
+                {
+                  "$ref": "#/components/schemas/embedFileUploadRequest"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "embed"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "embed"
+          ]
+        },
+        {
+          "title": "Bookmark",
+          "type": "object",
+          "properties": {
+            "bookmark": {
+              "$ref": "#/components/schemas/mediaContentWithUrlAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "bookmark"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bookmark"
+          ]
+        },
+        {
+          "title": "Image",
+          "type": "object",
+          "properties": {
+            "image": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "image"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "image"
+          ]
+        },
+        {
+          "title": "Video",
+          "type": "object",
+          "properties": {
+            "video": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "video"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "video"
+          ]
+        },
+        {
+          "title": "Pdf",
+          "type": "object",
+          "properties": {
+            "pdf": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "pdf"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "pdf"
+          ]
+        },
+        {
+          "title": "File",
+          "type": "object",
+          "properties": {
+            "file": {
+              "$ref": "#/components/schemas/mediaContentWithFileNameAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ]
+        },
+        {
+          "title": "Audio",
+          "type": "object",
+          "properties": {
+            "audio": {
+              "$ref": "#/components/schemas/mediaContentWithFileAndCaptionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "audio"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "audio"
+          ]
+        },
+        {
+          "title": "Code",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "language": {
+                  "$ref": "#/components/schemas/languageRequest"
+                },
+                "caption": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text",
+                "language"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "code"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "title": "Equation",
+          "type": "object",
+          "properties": {
+            "equation": {
+              "$ref": "#/components/schemas/contentWithExpressionRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "equation"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "equation"
+          ]
+        },
+        {
+          "title": "Divider",
+          "type": "object",
+          "properties": {
+            "divider": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "divider"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "divider"
+          ]
+        },
+        {
+          "title": "Breadcrumb",
+          "type": "object",
+          "properties": {
+            "breadcrumb": {
+              "$ref": "#/components/schemas/emptyObject"
+            },
+            "type": {
+              "type": "string",
+              "const": "breadcrumb"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "breadcrumb"
+          ]
+        },
+        {
+          "title": "Tab",
+          "type": "object",
+          "properties": {
+            "tab": {
+              "$ref": "#/components/schemas/tabRequestWithTabItemChildren"
+            },
+            "type": {
+              "type": "string",
+              "const": "tab"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tab"
+          ]
+        },
+        {
+          "title": "Table Of Contents",
+          "type": "object",
+          "properties": {
+            "table_of_contents": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                }
+              },
+              "additionalProperties": false
+            },
+            "type": {
+              "type": "string",
+              "const": "table_of_contents"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table_of_contents"
+          ]
+        },
+        {
+          "title": "Link To Page",
+          "type": "object",
+          "properties": {
+            "link_to_page": {
+              "anyOf": [
+                {
+                  "title": "Page Id",
+                  "type": "object",
+                  "properties": {
+                    "page_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "page_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "page_id"
+                  ]
+                },
+                {
+                  "title": "Database Id",
+                  "type": "object",
+                  "properties": {
+                    "database_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "database_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "database_id"
+                  ]
+                },
+                {
+                  "title": "Comment Id",
+                  "type": "object",
+                  "properties": {
+                    "comment_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "comment_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "comment_id"
+                  ]
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "link_to_page"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "link_to_page"
+          ]
+        },
+        {
+          "title": "Table Row",
+          "type": "object",
+          "properties": {
+            "table_row": {
+              "$ref": "#/components/schemas/contentWithTableRowRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "table_row"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table_row"
+          ]
+        },
+        {
+          "title": "Heading 1",
+          "type": "object",
+          "properties": {
+            "heading_1": {
+              "$ref": "#/components/schemas/headerContentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_1"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_1"
+          ]
+        },
+        {
+          "title": "Heading 2",
+          "type": "object",
+          "properties": {
+            "heading_2": {
+              "$ref": "#/components/schemas/headerContentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_2"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_2"
+          ]
+        },
+        {
+          "title": "Heading 3",
+          "type": "object",
+          "properties": {
+            "heading_3": {
+              "$ref": "#/components/schemas/headerContentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_3"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_3"
+          ]
+        },
+        {
+          "title": "Heading 4",
+          "type": "object",
+          "properties": {
+            "heading_4": {
+              "$ref": "#/components/schemas/headerContentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "heading_4"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "heading_4"
+          ]
+        },
+        {
+          "title": "Paragraph",
+          "type": "object",
+          "properties": {
+            "paragraph": {
+              "$ref": "#/components/schemas/paragraphWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "paragraph"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "paragraph"
+          ]
+        },
+        {
+          "title": "Bulleted List Item",
+          "type": "object",
+          "properties": {
+            "bulleted_list_item": {
+              "$ref": "#/components/schemas/contentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "bulleted_list_item"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "bulleted_list_item"
+          ]
+        },
+        {
+          "title": "Numbered List Item",
+          "type": "object",
+          "properties": {
+            "numbered_list_item": {
+              "$ref": "#/components/schemas/contentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "numbered_list_item"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "numbered_list_item"
+          ]
+        },
+        {
+          "title": "Quote",
+          "type": "object",
+          "properties": {
+            "quote": {
+              "$ref": "#/components/schemas/contentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "quote"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "quote"
+          ]
+        },
+        {
+          "title": "Table",
+          "type": "object",
+          "properties": {
+            "table": {
+              "$ref": "#/components/schemas/tableRequestWithTableRowChildren"
+            },
+            "type": {
+              "type": "string",
+              "const": "table"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "table"
+          ]
+        },
+        {
+          "title": "To Do",
+          "type": "object",
+          "properties": {
+            "to_do": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+                  },
+                  "maxItems": 100
+                },
+                "checked": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "to_do"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "to_do"
+          ]
+        },
+        {
+          "title": "Toggle",
+          "type": "object",
+          "properties": {
+            "toggle": {
+              "$ref": "#/components/schemas/contentWithSingleLevelOfChildrenRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "toggle"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "toggle"
+          ]
+        },
+        {
+          "title": "Template",
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "template"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "template"
+          ]
+        },
+        {
+          "title": "Callout",
+          "type": "object",
+          "properties": {
+            "callout": {
+              "type": "object",
+              "properties": {
+                "rich_text": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/richTextItemRequest"
+                  },
+                  "maxItems": 100
+                },
+                "color": {
+                  "$ref": "#/components/schemas/apiColor"
+                },
+                "icon": {
+                  "$ref": "#/components/schemas/pageIconRequest"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "rich_text"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "callout"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "callout"
+          ]
+        },
+        {
+          "title": "Synced Block",
+          "type": "object",
+          "properties": {
+            "synced_block": {
+              "type": "object",
+              "properties": {
+                "synced_from": {
+                  "title": "Block Id",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "block_id": {
+                      "$ref": "#/components/schemas/idRequest"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "block_id"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "block_id"
+                  ]
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "synced_from"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "synced_block"
+            },
+            "object": {
+              "type": "string",
+              "const": "block"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "synced_block"
+          ]
+        }
+      ]
+    },
+    "columnBlockWithChildrenRequest": {
+      "title": "Column",
+      "type": "object",
+      "properties": {
+        "column": {
+          "$ref": "#/components/schemas/columnWithChildrenRequest"
+        },
+        "type": {
+          "type": "string",
+          "const": "column"
+        },
+        "object": {
+          "type": "string",
+          "const": "block"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "column"
+      ]
+    },
+    "columnListRequest": {
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/columnBlockWithChildrenRequest"
+          },
+          "maxItems": 100,
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children"
+      ]
+    },
+    "columnWithChildrenRequest": {
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/blockObjectWithSingleLevelOfChildrenRequest"
+          },
+          "maxItems": 100
+        },
+        "width_ratio": {
+          "description": "Ratio between 0 and 1 of the width of this column relative to all columns in the list. If not provided, uses an equal width.",
+          "examples": [
+            0.5
+          ],
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children"
+      ]
+    },
+    "contentWithExpressionRequest": {
+      "type": "object",
+      "properties": {
+        "expression": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expression"
+      ]
+    },
+    "contentWithRichTextAndColorRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "contentWithRichTextColorAndIconRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/pageIconRequest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "contentWithRichTextRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "contentWithSingleLevelOfChildrenRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "contentWithTableRowRequest": {
+      "type": "object",
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/richTextItemRequest"
+            },
+            "maxItems": 100
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cells"
+      ]
+    },
+    "customEmojiPageIconRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "custom_emoji",
+          "description": "Always `custom_emoji`"
+        },
+        "custom_emoji": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/components/schemas/idRequest",
+              "description": "The ID of the custom emoji."
+            },
+            "name": {
+              "type": "string",
+              "description": "The name of the custom emoji."
+            },
+            "url": {
+              "type": "string",
+              "description": "The URL of the custom emoji."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "required": [
+        "custom_emoji"
+      ],
+      "title": "Custom Emoji"
+    },
+    "dateRequest": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date",
+          "description": "The start date of the date object."
+        },
+        "end": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The end date of the date object, if any."
+        },
+        "time_zone": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/timeZoneRequest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The time zone of the date object, if any. E.g. America/Los_Angeles, Europe/London, etc."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "start"
+      ]
+    },
+    "embedFileUploadRequest": {
+      "type": "object",
+      "properties": {
+        "file_upload": {
+          "$ref": "#/components/schemas/fileUploadIdRequest"
+        },
+        "type": {
+          "type": "string",
+          "const": "file_upload"
+        },
+        "caption": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "file_upload"
+      ]
+    },
+    "emojiPageIconRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "emoji",
+          "description": "Always `emoji`"
+        },
+        "emoji": {
+          "$ref": "#/components/schemas/emojiRequest",
+          "description": "An emoji character."
+        }
+      },
+      "required": [
+        "emoji"
+      ],
+      "title": "Emoji"
+    },
+    "emojiRequest": {
+      "type": "string",
+      "example": "😀"
+    },
+    "emptyObject": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "equationRichTextItemRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "equation",
+          "description": "Always `equation`"
+        },
+        "equation": {
+          "type": "object",
+          "properties": {
+            "expression": {
+              "type": "string",
+              "examples": [
+                "e=mc^2"
+              ],
+              "description": "A KaTeX compatible string."
+            }
+          },
+          "required": [
+            "expression"
+          ],
+          "description": "Notion supports inline LaTeX equations as rich text objects with a type value of `equation`."
+        }
+      },
+      "required": [
+        "equation"
+      ],
+      "title": "Equation"
+    },
+    "externalFileRequest": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "$ref": "#/components/schemas/textRequest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ]
+    },
+    "externalPageCoverRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "external",
+          "description": "Always `external`"
+        },
+        "external": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "The URL of the external file."
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "description": "External URL for the cover."
+        }
+      },
+      "required": [
+        "external"
+      ],
+      "title": "External"
+    },
+    "externalPageIconRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "external",
+          "description": "Always `external`"
+        },
+        "external": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "The URL of the external file."
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      "required": [
+        "external"
+      ],
+      "title": "External"
+    },
+    "fileUploadIdRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/idRequest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "fileUploadPageCoverRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "file_upload",
+          "description": "Always `file_upload`"
+        },
+        "file_upload": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "ID of a FileUpload object that has the status `uploaded`."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "description": "The file upload for the cover."
+        }
+      },
+      "required": [
+        "file_upload"
+      ],
+      "title": "File Upload"
+    },
+    "fileUploadPageIconRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "file_upload",
+          "description": "Always `file_upload`"
+        },
+        "file_upload": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "ID of a FileUpload object that has the status `uploaded`."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "required": [
+        "file_upload"
+      ],
+      "title": "File Upload"
+    },
+    "fileUploadWithOptionalNameRequest": {
+      "type": "object",
+      "properties": {
+        "file_upload": {
+          "$ref": "#/components/schemas/fileUploadIdRequest"
+        },
+        "type": {
+          "type": "string",
+          "const": "file_upload"
+        },
+        "name": {
+          "$ref": "#/components/schemas/stringRequest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "file_upload"
+      ]
+    },
+    "groupObjectRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/idRequest"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "object": {
+          "type": "string",
+          "const": "group"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "headerContentWithRichTextAndColorRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor"
+        },
+        "is_toggleable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "headerContentWithSingleLevelOfChildrenRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor"
+        },
+        "is_toggleable": {
+          "type": "boolean"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "iconPageIconRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "icon",
+          "description": "Always `icon`"
+        },
+        "icon": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/components/schemas/noticonName",
+              "description": "The name of the Notion icon (e.g. pizza, meeting, home). See the Notion icon picker for valid names."
+            },
+            "color": {
+              "$ref": "#/components/schemas/noticonColor",
+              "description": "The color variant of the icon. Defaults to gray if not specified. Valid values: gray, lightgray, brown, yellow, orange, green, blue, purple, pink, red."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "A Notion native icon, specified by name and optional color."
+        }
+      },
+      "required": [
+        "icon"
+      ],
+      "title": "Icon"
+    },
+    "idRequest": {
+      "type": "string"
+    },
+    "internalFileRequest": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "expiry_time": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ]
+    },
+    "internalOrExternalFileWithNameRequest": {
+      "anyOf": [
+        {
+          "title": "File",
+          "type": "object",
+          "properties": {
+            "file": {
+              "$ref": "#/components/schemas/internalFileRequest"
+            },
+            "name": {
+              "$ref": "#/components/schemas/stringRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "name"
+          ]
+        },
+        {
+          "title": "External",
+          "type": "object",
+          "properties": {
+            "external": {
+              "$ref": "#/components/schemas/externalFileRequest"
+            },
+            "name": {
+              "$ref": "#/components/schemas/stringRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "external"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "external",
+            "name"
+          ]
+        }
+      ]
+    },
+    "languageRequest": {
+      "type": "string",
+      "enum": [
+        "abap",
+        "abc",
+        "agda",
+        "arduino",
+        "ascii art",
+        "assembly",
+        "bash",
+        "basic",
+        "bnf",
+        "c",
+        "c#",
+        "c++",
+        "clojure",
+        "coffeescript",
+        "coq",
+        "css",
+        "dart",
+        "dhall",
+        "diff",
+        "docker",
+        "ebnf",
+        "elixir",
+        "elm",
+        "erlang",
+        "f#",
+        "flow",
+        "fortran",
+        "gherkin",
+        "glsl",
+        "go",
+        "graphql",
+        "groovy",
+        "haskell",
+        "hcl",
+        "html",
+        "idris",
+        "java",
+        "javascript",
+        "json",
+        "julia",
+        "kotlin",
+        "latex",
+        "less",
+        "lisp",
+        "livescript",
+        "llvm ir",
+        "lua",
+        "makefile",
+        "markdown",
+        "markup",
+        "matlab",
+        "mathematica",
+        "mermaid",
+        "nix",
+        "notion formula",
+        "objective-c",
+        "ocaml",
+        "pascal",
+        "perl",
+        "php",
+        "plain text",
+        "powershell",
+        "prolog",
+        "protobuf",
+        "purescript",
+        "python",
+        "r",
+        "racket",
+        "reason",
+        "ruby",
+        "rust",
+        "sass",
+        "scala",
+        "scheme",
+        "scss",
+        "shell",
+        "smalltalk",
+        "solidity",
+        "sql",
+        "swift",
+        "toml",
+        "typescript",
+        "vb.net",
+        "verilog",
+        "vhdl",
+        "visual basic",
+        "webassembly",
+        "xml",
+        "yaml",
+        "java/c/c++/c#"
+      ]
+    },
+    "mediaContentWithFileAndCaptionRequest": {
+      "anyOf": [
+        {
+          "title": "External",
+          "type": "object",
+          "properties": {
+            "external": {
+              "$ref": "#/components/schemas/externalFileRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "external"
+            },
+            "caption": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/richTextItemRequest"
+              },
+              "maxItems": 100
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "external"
+          ]
+        },
+        {
+          "title": "File Upload",
+          "type": "object",
+          "properties": {
+            "file_upload": {
+              "$ref": "#/components/schemas/fileUploadIdRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "file_upload"
+            },
+            "caption": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/richTextItemRequest"
+              },
+              "maxItems": 100
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file_upload"
+          ]
+        }
+      ]
+    },
+    "mediaContentWithFileNameAndCaptionRequest": {
+      "anyOf": [
+        {
+          "title": "External",
+          "type": "object",
+          "properties": {
+            "external": {
+              "$ref": "#/components/schemas/externalFileRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "external"
+            },
+            "caption": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/richTextItemRequest"
+              },
+              "maxItems": 100
+            },
+            "name": {
+              "$ref": "#/components/schemas/stringRequest"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "external"
+          ]
+        },
+        {
+          "title": "File Upload",
+          "type": "object",
+          "properties": {
+            "file_upload": {
+              "$ref": "#/components/schemas/fileUploadIdRequest"
+            },
+            "type": {
+              "type": "string",
+              "const": "file_upload"
+            },
+            "caption": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/richTextItemRequest"
+              },
+              "maxItems": 100
+            },
+            "name": {
+              "$ref": "#/components/schemas/stringRequest"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file_upload"
+          ]
+        }
+      ]
+    },
+    "mediaContentWithUrlAndCaptionRequest": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ]
+    },
+    "mentionRichTextItemRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "mention",
+          "description": "Always `mention`"
+        },
+        "mention": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "user",
+                  "description": "Always `user`"
+                },
+                "user": {
+                  "$ref": "#/components/schemas/partialUserObjectRequest",
+                  "description": "Details of the user mention."
+                }
+              },
+              "required": [
+                "user"
+              ],
+              "title": "User"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "date",
+                  "description": "Always `date`"
+                },
+                "date": {
+                  "$ref": "#/components/schemas/dateRequest",
+                  "description": "Details of the date mention."
+                }
+              },
+              "required": [
+                "date"
+              ],
+              "title": "Date"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "page",
+                  "description": "Always `page`"
+                },
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/idRequest",
+                      "description": "The ID of the page in the mention."
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "description": "Details of the page mention."
+                }
+              },
+              "required": [
+                "page"
+              ],
+              "title": "Page"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "database",
+                  "description": "Always `database`"
+                },
+                "database": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/idRequest",
+                      "description": "The ID of the database in the mention."
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "description": "Details of the database mention."
+                }
+              },
+              "required": [
+                "database"
+              ],
+              "title": "Database"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "template_mention",
+                  "description": "Always `template_mention`"
+                },
+                "template_mention": {
+                  "$ref": "#/components/schemas/templateMentionRequest",
+                  "description": "Details of the template mention."
+                }
+              },
+              "required": [
+                "template_mention"
+              ],
+              "title": "Template Mention"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "custom_emoji",
+                  "description": "Always `custom_emoji`"
+                },
+                "custom_emoji": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/idRequest",
+                      "description": "The ID of the custom emoji."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the custom emoji."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The URL of the custom emoji."
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "description": "Details of the custom emoji mention."
+                }
+              },
+              "required": [
+                "custom_emoji"
+              ],
+              "title": "Custom Emoji"
+            }
+          ],
+          "description": "Mention objects represent an inline mention of a database, date, link preview mention, page, template mention, or user. A mention is created in the Notion UI when a user types `@` followed by the name of the reference."
+        }
+      },
+      "required": [
+        "mention"
+      ],
+      "title": "Mention"
+    },
+    "noticonColor": {
+      "type": "string",
+      "enum": [
+        "gray",
+        "lightgray",
+        "brown",
+        "yellow",
+        "orange",
+        "green",
+        "blue",
+        "purple",
+        "pink",
+        "red"
+      ],
+      "description": "One of: `gray`, `lightgray`, `brown`, `yellow`, `orange`, `green`, `blue`, `purple`, `pink`, `red`"
+    },
+    "noticonName": {
+      "type": "string",
+      "examples": [
+        "pizza",
+        "meeting",
+        "home",
+        "star",
+        "robot"
+      ]
+    },
+    "pageCoverRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/fileUploadPageCoverRequest"
+        },
+        {
+          "$ref": "#/components/schemas/externalPageCoverRequest"
+        }
+      ]
+    },
+    "pageIconRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/fileUploadPageIconRequest"
+        },
+        {
+          "$ref": "#/components/schemas/emojiPageIconRequest"
+        },
+        {
+          "$ref": "#/components/schemas/externalPageIconRequest"
+        },
+        {
+          "$ref": "#/components/schemas/customEmojiPageIconRequest"
+        },
+        {
+          "$ref": "#/components/schemas/iconPageIconRequest"
+        }
+      ]
+    },
+    "paragraphWithSingleLevelOfChildrenRequest": {
+      "type": "object",
+      "properties": {
+        "rich_text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/richTextItemRequest"
+          },
+          "maxItems": 100
+        },
+        "color": {
+          "$ref": "#/components/schemas/apiColor"
+        },
+        "icon": {
+          "$ref": "#/components/schemas/pageIconRequest"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/blockObjectRequestWithoutChildren"
+          },
+          "maxItems": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rich_text"
+      ]
+    },
+    "partialUserObjectRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/idRequest",
+          "description": "The ID of the user."
+        },
+        "object": {
+          "type": "string",
+          "const": "user",
+          "description": "The user object type name."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "relationItemPropertyValueResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/components/schemas/idRequest"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "richTextItemRequest": {
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/richTextItemRequestCommon"
+        },
+        {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/textRichTextItemRequest"
+            },
+            {
+              "$ref": "#/components/schemas/mentionRichTextItemRequest"
+            },
+            {
+              "$ref": "#/components/schemas/equationRichTextItemRequest"
+            }
+          ]
+        }
+      ]
+    },
+    "richTextItemRequestCommon": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "$ref": "#/components/schemas/annotationRequest",
+          "description": "All rich text objects contain an annotations object that sets the styling for the rich text."
+        }
+      }
+    },
+    "selectColor": {
+      "type": "string",
+      "enum": [
+        "default",
+        "gray",
+        "brown",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "purple",
+        "pink",
+        "red"
+      ],
+      "description": "One of: `default`, `gray`, `brown`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `red`"
+    },
+    "stringRequest": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1
+    },
+    "tabItemRequestWithSingleLevelOfChildren": {
+      "title": "Paragraph",
+      "type": "object",
+      "properties": {
+        "paragraph": {
+          "$ref": "#/components/schemas/paragraphWithSingleLevelOfChildrenRequest"
+        },
+        "type": {
+          "type": "string",
+          "const": "paragraph"
+        },
+        "object": {
+          "type": "string",
+          "const": "block"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "paragraph"
+      ]
+    },
+    "tabItemRequestWithoutChildren": {
+      "title": "Paragraph",
+      "type": "object",
+      "properties": {
+        "paragraph": {
+          "$ref": "#/components/schemas/contentWithRichTextColorAndIconRequest"
+        },
+        "type": {
+          "type": "string",
+          "const": "paragraph"
+        },
+        "object": {
+          "type": "string",
+          "const": "block"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "paragraph"
+      ]
+    },
+    "tabRequestWithNestedTabItemChildren": {
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/tabItemRequestWithSingleLevelOfChildren"
+          },
+          "maxItems": 100,
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children"
+      ]
+    },
+    "tabRequestWithTabItemChildren": {
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/tabItemRequestWithoutChildren"
+          },
+          "maxItems": 100,
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children"
+      ]
+    },
+    "tableRequestWithTableRowChildren": {
+      "type": "object",
+      "properties": {
+        "table_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/tableRowRequest"
+          },
+          "maxItems": 100,
+          "minItems": 1
+        },
+        "has_column_header": {
+          "type": "boolean"
+        },
+        "has_row_header": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "table_width",
+        "children"
+      ]
+    },
+    "tableRowRequest": {
+      "title": "Table Row",
+      "type": "object",
+      "properties": {
+        "table_row": {
+          "$ref": "#/components/schemas/contentWithTableRowRequest"
+        },
+        "type": {
+          "type": "string",
+          "const": "table_row"
+        },
+        "object": {
+          "type": "string",
+          "const": "block"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "table_row"
+      ]
+    },
+    "templateMentionDateTemplateMentionRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "template_mention_date",
+          "description": "Always `template_mention_date`"
+        },
+        "template_mention_date": {
+          "type": "string",
+          "enum": [
+            "today",
+            "now"
+          ],
+          "description": "The date of the template mention."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "template_mention_date"
+      ],
+      "title": "Template Mention Date"
+    },
+    "templateMentionRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/components/schemas/templateMentionDateTemplateMentionRequest"
+        },
+        {
+          "$ref": "#/components/schemas/templateMentionUserTemplateMentionRequest"
+        }
+      ]
+    },
+    "templateMentionUserTemplateMentionRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "template_mention_user",
+          "description": "Always `template_mention_user`"
+        },
+        "template_mention_user": {
+          "type": "string",
+          "const": "me",
+          "description": "The user of the template mention."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "template_mention_user"
+      ],
+      "title": "Template Mention User"
+    },
+    "textRequest": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1
+    },
+    "textRichTextItemRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text",
+          "description": "Always `text`"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "The actual text content of the text."
+            },
+            "link": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "examples": [
+                        "https://www.notion.com"
+                      ],
+                      "description": "The URL of the link."
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "An object with information about any inline link in this text, if included."
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "content"
+          ],
+          "description": "If a rich text object's type value is `text`, then the corresponding text field contains an object including the text content and any inline link."
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Text"
+    },
+    "timeZoneRequest": {
+      "type": "string",
+      "example": "Africa/Abidjan"
+    },
+    "writableProperty": {
+      "anyOf": [
+        {
+          "title": "Title",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/richTextItemRequest"
+              },
+              "maxItems": 100
+            },
+            "type": {
+              "type": "string",
+              "const": "title"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "title"
+          ]
+        },
+        {
+          "title": "Rich Text",
+          "type": "object",
+          "properties": {
+            "rich_text": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/richTextItemRequest"
+              },
+              "maxItems": 100
+            },
+            "type": {
+              "type": "string",
+              "const": "rich_text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rich_text"
+          ]
+        },
+        {
+          "title": "Number",
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "number"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "number"
+          ]
+        },
+        {
+          "title": "Url",
+          "type": "object",
+          "properties": {
+            "url": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/textRequest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "url"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "title": "Select",
+          "type": "object",
+          "properties": {
+            "select": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/stringRequest"
+                    },
+                    "name": {
+                      "$ref": "#/components/schemas/textRequest"
+                    },
+                    "color": {
+                      "$ref": "#/components/schemas/selectColor"
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/textRequest"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/components/schemas/textRequest"
+                    },
+                    "id": {
+                      "$ref": "#/components/schemas/stringRequest"
+                    },
+                    "color": {
+                      "$ref": "#/components/schemas/selectColor"
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/textRequest"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "select"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "select"
+          ]
+        },
+        {
+          "title": "Multi Select",
+          "type": "object",
+          "properties": {
+            "multi_select": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "#/components/schemas/stringRequest"
+                      },
+                      "name": {
+                        "$ref": "#/components/schemas/textRequest"
+                      },
+                      "color": {
+                        "$ref": "#/components/schemas/selectColor"
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/textRequest"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "$ref": "#/components/schemas/textRequest"
+                      },
+                      "id": {
+                        "$ref": "#/components/schemas/stringRequest"
+                      },
+                      "color": {
+                        "$ref": "#/components/schemas/selectColor"
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/textRequest"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "name"
+                    ]
+                  }
+                ]
+              },
+              "maxItems": 100
+            },
+            "type": {
+              "type": "string",
+              "const": "multi_select"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "multi_select"
+          ]
+        },
+        {
+          "title": "People",
+          "type": "object",
+          "properties": {
+            "people": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/partialUserObjectRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/groupObjectRequest"
+                  }
+                ]
+              },
+              "maxItems": 100
+            },
+            "type": {
+              "type": "string",
+              "const": "people"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "people"
+          ]
+        },
+        {
+          "title": "Email",
+          "type": "object",
+          "properties": {
+            "email": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/stringRequest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "email"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "email"
+          ]
+        },
+        {
+          "title": "Phone Number",
+          "type": "object",
+          "properties": {
+            "phone_number": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/stringRequest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "phone_number"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "phone_number"
+          ]
+        },
+        {
+          "title": "Date",
+          "type": "object",
+          "properties": {
+            "date": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/dateRequest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "date"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "date"
+          ]
+        },
+        {
+          "title": "Checkbox",
+          "type": "object",
+          "properties": {
+            "checkbox": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "const": "checkbox"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "checkbox"
+          ]
+        },
+        {
+          "title": "Relation",
+          "type": "object",
+          "properties": {
+            "relation": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/relationItemPropertyValueResponse"
+              },
+              "maxItems": 100
+            },
+            "type": {
+              "type": "string",
+              "const": "relation"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "relation"
+          ]
+        },
+        {
+          "title": "Files",
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/internalOrExternalFileWithNameRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/fileUploadWithOptionalNameRequest"
+                  }
+                ]
+              },
+              "maxItems": 100
+            },
+            "type": {
+              "type": "string",
+              "const": "files"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "files"
+          ]
+        },
+        {
+          "title": "Status",
+          "type": "object",
+          "properties": {
+            "status": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/components/schemas/stringRequest"
+                    },
+                    "name": {
+                      "$ref": "#/components/schemas/textRequest"
+                    },
+                    "color": {
+                      "$ref": "#/components/schemas/selectColor"
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/textRequest"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "$ref": "#/components/schemas/textRequest"
+                    },
+                    "id": {
+                      "$ref": "#/components/schemas/stringRequest"
+                    },
+                    "color": {
+                      "$ref": "#/components/schemas/selectColor"
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/textRequest"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "status"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ]
+        },
+        {
+          "title": "Place",
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lon": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "aws_place_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "google_place_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "lat",
+                "lon"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "place"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "place"
+          ]
+        },
+        {
+          "title": "Verification",
+          "type": "object",
+          "properties": {
+            "verification": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "const": "verified"
+                    },
+                    "date": {
+                      "$ref": "#/components/schemas/dateRequest"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "const": "unverified"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "verification"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "verification"
+          ]
+        }
+      ]
+    }
+  }
+}

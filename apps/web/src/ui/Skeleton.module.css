@@ -1,0 +1,65 @@
+/**
+ * **Delayed, then quiet.** `prefers-reduced-motion` (`global.css`) collapses both animations'
+ * durations to near-zero, which leaves the skeleton simply appearing at rest — still delayed, never
+ * spinning.
+ */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  /* `both`: `opacity: 0` holds through the delay, `opacity: 1` holds once the animation ends. */
+  animation: reveal var(--duration-base) var(--ease) 150ms both;
+}
+
+.bar {
+  height: var(--space-10);
+  background: var(--bg-skeleton);
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+.bar:last-child:not(:only-child) {
+  width: 60%;
+}
+
+/* The visually-hidden status text — `test/web-invariants.test.ts`'s own pattern, kept local rather
+   than shared so this component has no dependency on a screen's stylesheet. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  vertical-align: middle;
+  margin-inline-end: var(--space-4);
+  background: var(--bg-skeleton);
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}

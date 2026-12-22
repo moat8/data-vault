@@ -1,0 +1,152 @@
+/* The help panel's second tab. The same square, hairline chrome as the assistant beside it. */
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.note,
+.hint,
+.meta,
+.when {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.hint,
+.when {
+  font-size: var(--text-xs);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--border-divider);
+}
+
+.row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) 0;
+  background: none;
+  border: none;
+  border-bottom: var(--border-width) solid var(--border-divider);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover .rowTitle {
+  text-decoration: underline;
+}
+
+.rowTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+/* A button that reads as the global `.link`; this only takes away the button's own chrome. */
+.back {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mine,
+.theirs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border-divider);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: var(--bg-icon-tile);
+  color: var(--text-icon-tile);
+  font-size: var(--text-xs);
+}
+
+/* The assistant's answer text, `code` chip included. */
+.body {
+  composes: text from "../assistant/Assistant.module.css";
+}
+
+.body p,
+.body ol,
+.body ul {
+  margin: 0 0 var(--space-3);
+}
+
+.mine .body {
+  color: var(--text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The generated forms' label, box and checkbox, so a request is written in the same fields. */
+.label {
+  composes: fieldLabel from "../screens/screens.module.css";
+}
+
+/* The screens' field, minus its 42ch measure: the panel is narrower than that, so every field
+   takes its full width and the three line up. */
+.control {
+  composes: fieldControl from "../screens/screens.module.css";
+  max-width: none;
+}
+
+.check {
+  composes: check from "../screens/screens.module.css";
+}
+
+/* A finger, not a cursor: 44px targets, as everywhere else in the frame. */
+@media (pointer: coarse) {
+  .row,
+  .back {
+    min-height: 44px;
+  }
+}

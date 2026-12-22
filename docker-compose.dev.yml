@@ -1,0 +1,109 @@
+# Local infrastructure for `apps/api`. One command, run from
+# the repo root, used the same way locally and in CI:
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#
+# Host ports are non-default on purpose: 3000/3001/5432/5433/6379 are already taken by other
+# stacks on the machines this was built on (Docker Desktop's own proxy included), so every
+# service here is remapped. Nothing in `apps/api` hardcodes these — point DATABASE_URL (and,
+# from L3 on, REDIS_URL / the object-storage variables) at whichever host port you bound.
+#
+# Nothing here is migrated automatically: `pnpm --filter @moat8/api migrate` does
+# that, once, against whichever database DATABASE_URL names.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moat8
+      POSTGRES_PASSWORD: moat8
+      POSTGRES_DB: moat8
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - moat8-api-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moat8 -d moat8"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6381:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  minio:
+    image: moat8-local/moat8-minio:local
+    build:
+      context: ./deploy
+      dockerfile: minio.Dockerfile
+    pull_policy: build
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9003"]
+    environment:
+      MINIO_ROOT_USER: moat8
+      MINIO_ROOT_PASSWORD: moat8-minio
+    ports:
+      - "127.0.0.1:9002:9000" # S3 API
+      - "127.0.0.1:9003:9003" # console
+    volumes:
+      - moat8-api-minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # **The customer's PostgreSQL** [postgres-connector spec, Testing Decisions; §17 C44] — the server a
+  # PostgreSQL Source reads in the integration suite, and never our own store's: the store above runs
+  # `ssl = off`, and plaintext is refused off a tunnel, so no direct connect could succeed against it.
+  #
+  # ⚠ It starts plaintext and the integration project's global setup turns TLS on: the setup mints a
+  # CA and a server certificate (SANs `IP:127.0.0.1`, `DNS:customer-db.test`), writes them into the
+  # data directory, sets `ssl = on` and reloads — because the image has no `openssl` to mint one at
+  # start, and the suite needs the CA in hand anyway. Every later run reuses what it finds there.
+  # `apps/api/test/support/customer-database.ts` makes one role and one database per test file on it,
+  # and drops them after. What it cannot prove: a managed provider, a pooler or a standby.
+  customer-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moat8
+      POSTGRES_PASSWORD: moat8
+      POSTGRES_DB: moat8
+    ports:
+      - "127.0.0.1:5435:5432"
+    cpus: 1
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moat8 -d moat8"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # **The customer's OpenSSH bastion**  — what a
+  # tunnelled PostgreSQL Source dials in the integration suite, at `127.0.0.1:2225`. On this network it
+  # reaches `customer-postgres:5432` (TLS, so a wrong CA through the tunnel can be proved) and
+  # `postgres:5432` (plain, so *No TLS* and the tunnelled `tls_unavailable` can be). Root logs in with
+  # the fixture's password to run `bastion-admin` only: the tests make their own login users and
+  # throwaway sshd instances through it (`apps/api/test/support/bastion.ts`). Loopback only.
+  # What it cannot prove: OpenSSH 7.x, a FIPS kernel, another sshd.
+  bastion:
+    build: ./apps/api/test/fixtures/bastion
+    image: moat8-bastion:dev
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2225:22"
+    cpus: 1
+    mem_limit: 1g
+
+volumes:
+  moat8-api-postgres:
+  moat8-api-minio:

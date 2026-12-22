@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+usage() {
+  echo 'Usage: admin COMMAND [ARGS...]
+Commands: apps, billing-ops, revive, seed, migrate, assistant-db-role,
+          slack-archive-adopt, ibkr-check, openapi'
+}
+
+case "${1:-}" in
+  ''|-h|--help) usage; exit 0 ;;
+  apps|billing-ops|revive|seed|migrate|assistant-db-role|slack-archive-adopt|ibkr-check|openapi)
+    command=$1
+    shift
+    exec node "/app/apps/api/dist/main.$command.js" "$@"
+    ;;
+  *) usage >&2; exit 2 ;;
+esac

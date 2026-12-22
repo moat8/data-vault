@@ -1,0 +1,21 @@
+{
+  // The renderer is a browser project: DOM lib, JSX, and NO Node. `types: []` keeps
+  // `@types/node` (and with it `fs`/`process`) out of the page's type space, so a UI bug
+  // cannot even name the filesystem. React/react-dom types arrive through their own imports,
+  // not the global `types` list.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src/renderer",
+    // Type-check only; the running app is the esbuild bundle in `dist/renderer/`.
+    "outDir": "./dist-types-renderer",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": [],
+    "jsx": "react-jsx"
+  },
+  // shared/ (ipc.ts + vault-status.ts) is owned by the main project, which emits its
+  // declarations; referencing main lets the renderer import `../shared/*` as .d.ts without
+  // compiling those files a second time. The reference resolves module lookups only — it does
+  // NOT pull Node into this project's global type environment.
+  "include": ["src/renderer/**/*.ts", "src/renderer/**/*.tsx"],
+  "references": [{ "path": "./tsconfig.main.json" }]
+}

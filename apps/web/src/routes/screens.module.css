@@ -1,0 +1,213 @@
+/**
+ * The two screens outside the authenticated shell: sign-in and not-found. The five authenticated
+ * screens share `src/screens/screens.module.css` instead.
+ */
+
+.centered {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-15) max(var(--space-8), env(safe-area-inset-right)) var(--space-15)
+    max(var(--space-8), env(safe-area-inset-left));
+  text-align: center;
+}
+
+/* ── /sign-in ──────────────────────────────────────────────────────────────────────────────── */
+
+.signInCard {
+  width: min(420px, 100%);
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border);
+  padding: var(--space-14) var(--space-12) var(--space-12);
+  text-align: left;
+}
+
+@media (max-width: 720px) {
+  .signInCard {
+    padding: var(--space-12) var(--space-9) var(--space-10);
+  }
+}
+
+.wordmark {
+  margin-bottom: var(--space-13);
+}
+
+/* The landing's h1: Archivo at its heaviest, uppercase, set solid — as `PageHeader`'s. */
+.signInTitle {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-heading);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.signInLede {
+  margin: var(--space-5) 0 var(--space-12);
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+/**
+ * **A link, styled as a button, and it must stay a link**: the sign-in flow is a redirect
+ * chain and the browser has to own it. A `<button onClick={fetch}>` here would break the flow and
+ * would also be the one place a person cannot middle-click, copy or see the destination of.
+ */
+.googleButton {
+  composes: button sizeMd primary from "../ui/Button.module.css";
+  display: flex;
+  width: 100%;
+}
+
+.signInFootnote {
+  margin: var(--space-8) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+/**
+ * The tips opt-out: a native checkbox and its label on one row, under the line that says
+ * what it refuses. `accent-color` rather than a drawn box, as the authenticated screens' `.check`.
+ */
+.tipsOptOut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  cursor: pointer;
+}
+
+.tipsOptOut input {
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+/* Held at what a sent link carries: nothing to press, so no pointer, and the note says why. */
+.tipsOptOut:has(input:disabled) {
+  cursor: default;
+  color: var(--text-muted);
+}
+
+.tipsSentNote {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+/* ── Sign in by email  ────────────────────────── */
+
+/**
+ * The second way in, under Google's button rather than beside it. A column, because the two are not
+ * a choice presented at equal weight: Google is one press, and this one asks for something first.
+ */
+.emailForm {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-10);
+}
+
+.emailLabel {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.emailInput {
+  width: 100%;
+  padding: var(--space-6) var(--space-7);
+  border: var(--border-width) solid var(--border-input);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: var(--leading-tight);
+}
+
+/* 16px, or iOS zooms the page when the field takes focus. */
+@media (pointer: coarse) {
+  .emailInput {
+    font-size: 1rem;
+  }
+}
+
+.emailInput:focus-visible {
+  border-color: var(--border-hover);
+}
+
+/**
+ * A code already in hand, under both ways of signing in and ruled off from them: it is the way past
+ * signing in, not a third way of doing it [`HaveCodeForm`].
+ */
+.haveCode {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-10);
+  padding-top: var(--space-10);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.haveCodeTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* A grid so the one `<button>` inside stretches: `Button` takes no `className` of its own. */
+.emailActions {
+  display: grid;
+  margin-top: var(--space-10);
+}
+
+.emailSent {
+  margin-top: var(--space-10);
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--border);
+  background: var(--bg-sunken);
+}
+
+.emailSentLine {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+/* The refusal on `/sign-in/email`: one sentence, and at most one thing to do. */
+.emailFailure {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+  margin-top: var(--space-10);
+}
+
+.emailFailureLine {
+  margin: 0;
+  color: var(--status-danger-fg);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+/**
+ * *You were signed out.* Stated, not alarmed: nothing went wrong, a session ended. This is not a failure and does not get a red banner.
+ */
+.signedOutNotice {
+  margin: 0 0 var(--space-10);
+  padding: var(--space-6) var(--space-8);
+  background: var(--bg-sunken);
+  border: var(--border-width) solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+

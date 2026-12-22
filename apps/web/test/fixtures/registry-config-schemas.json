@@ -1,0 +1,488 @@
+{
+  "google_drive": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "gmail": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "google_calendar": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "slack": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "horizonDays": {
+        "default": 30,
+        "title": "Refresh window",
+        "description": "Days refreshed regularly, from 1 to 30. Older history stays in the archive until its storage boundary.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+      }
+    }
+  },
+  "fathom": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "postgres": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "rowLimit": {
+        "default": 5000,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "nodeSettings": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node",
+            "key",
+            "value"
+          ]
+        }
+      }
+    }
+  },
+  "telegram": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "tldv": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "fixture-files": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "directory": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "directory"
+    ]
+  },
+  "jira": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "confluence": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "notion": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "selection": {
+        "default": [],
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "fireflies": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "shopify": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "ibkr": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "queryId": {
+        "type": "string",
+        "pattern": "^\\d{1,20}$",
+        "title": "Flex Query ID",
+        "description": "Under the Info icon of your Activity Flex Query in Client Portal. A query for this one account."
+      }
+    },
+    "required": [
+      "queryId"
+    ]
+  },
+  "todoist": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "slab": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "slite": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "coda": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "attio": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "document360": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "default": "https://apihub.document360.io",
+        "title": "Region",
+        "description": "Where your Document360 knowledge base is hosted: EU/global, US, or Canada.",
+        "type": "string",
+        "enum": [
+          "https://apihub.document360.io",
+          "https://apihub.us.document360.io",
+          "https://apihub.ca.document360.io"
+        ]
+      }
+    }
+  },
+  "apollo": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "calcom": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "stripe": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "asana": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "clickup": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "intercom": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "hubspot": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "airtable": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "zoom": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "monday": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "teams": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "metabase": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "outlook_calendar": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "box": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "onedrive": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "word": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "powerpoint": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "freshdesk": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "zendesk": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "exclude_closed_tickets": {
+        "default": false,
+        "title": "Exclude closed tickets",
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
+  "salesforce": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "zoho_crm": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "region": {
+        "type": "string",
+        "enum": [
+          "us",
+          "eu",
+          "in",
+          "au",
+          "cn",
+          "jp",
+          "ca",
+          "sa"
+        ],
+        "title": "Data center"
+      },
+      "environment": {
+        "type": "string",
+        "enum": [
+          "production",
+          "sandbox",
+          "developer"
+        ],
+        "title": "Environment"
+      }
+    },
+    "required": [
+      "region",
+      "environment"
+    ],
+    "additionalProperties": false
+  },
+  "servicenow": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "github": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "repo_name": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_.-]+$"
+      },
+      "branch": {
+        "default": "",
+        "type": "string",
+        "maxLength": 255,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+      },
+      "sync_pull_requests": {
+        "default": false,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "repo_name"
+    ]
+  },
+  "gitlab": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "default": "",
+        "type": "string",
+        "maxLength": 20,
+        "pattern": "^(?:[1-9]\\d*)?$"
+      },
+      "branch": {
+        "default": "",
+        "type": "string",
+        "maxLength": 255,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+      }
+    }
+  },
+  "bitbucket": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "workspace": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"
+      },
+      "repo_slug": {
+        "default": "",
+        "type": "string",
+        "maxLength": 100,
+        "pattern": "^(?:[a-zA-Z0-9][a-zA-Z0-9_.-]*)?$"
+      },
+      "branch": {
+        "default": "",
+        "type": "string",
+        "maxLength": 255,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+      }
+    },
+    "required": [
+      "workspace"
+    ]
+  },
+  "pipedrive": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "onenote": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "outlook_mail": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {}
+  },
+  "sharepoint": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "site_ids": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 51399,
+        "description": "Graph site IDs, separated by semicolons (hostname,site-id,web-id)."
+      }
+    },
+    "required": [
+      "site_ids"
+    ]
+  }
+}

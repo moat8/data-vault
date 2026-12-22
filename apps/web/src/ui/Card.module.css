@@ -1,0 +1,57 @@
+.card {
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border);
+  padding: var(--space-9);
+}
+
+.interactive {
+  transition: border-color var(--duration-base) var(--ease);
+}
+
+/* No lift: the landing has no shadows in real chrome. The hairline going to ink is the hover, the
+   same move as its one emphasised panel (`.price-card`, `border: 1px solid var(--ink)`). */
+.interactive:hover,
+.interactive:has(:focus-visible) {
+  border-color: var(--border-hover);
+}
+
+/**
+ * A page-level container: less padding pressure, sits directly on the page. Used for the Vault line
+ * and for the "no computer is collecting" state.
+ */
+.panel {
+  background: var(--bg-surface);
+  border: var(--border-width) solid var(--border);
+  padding: var(--space-7) var(--space-9);
+}
+
+/**
+ * A responsive grid of cards.
+ *
+ * The v2 mockup has **zero `@media` queries** and writes `repeat(3, 1fr)` literally, because a
+ * mockup is one width. `auto-fill` with a 320px floor is the faithful translation of the intent —
+ * three across at the frame's width, fewer when there is less room — and the `max-width` cap is
+ * what keeps it from becoming five columns of stretched cards on a wide display. `min(…, 100%)`
+ * because a phone is narrower than the floor, and a 320px track in a 300px box scrolls the page.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-7);
+}
+
+.card[data-selected="true"] { border-color: var(--accent); }
+
+/* A column, so whatever its caller sets at the foot (`margin-top: auto`) stays there. */
+.card[data-footed="true"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.card[data-selectable="true"] {
+  position: relative;
+}
+
+.card[data-selectable="true"]:has(input:not(:disabled)):hover {
+  border-color: var(--accent);
+}

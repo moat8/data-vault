@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "families": [
+    {
+      "family": "jira-write",
+      "description": "Create and edit Jira issues, assign, transition and comment",
+      "flow": "oauth",
+      "instructions": "Allow applications to change original Jira issues outside sync selection. Edits and assignment use unconditional last-write-wins: read+compare is not CAS or lost-update protection. Jira enforces required fields and action permissions. After unknown, reconcile Jira before a new key. A failed consent cannot roll back scopes already replaced by Atlassian; reconnect may be needed. The Vault updates through normal sync.",
+      "profiles": [
+        {
+          "id": "write",
+          "description": "Allow Jira changes (write:jira-work); preserve existing read, identity and offline permissions",
+          "requested_scopes": [
+            "write:jira-work"
+          ],
+          "requirements": {
+            "any_of": [
+              {
+                "all": [
+                  {
+                    "kind": "oauth_scope",
+                    "value": "write:jira-work"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

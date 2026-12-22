@@ -1,0 +1,216 @@
+# Moat8 Data Vault with Caddy, PostgreSQL, Redis and S3-compatible storage.
+# install.sh writes the deployment settings and builds or pulls the application images.
+name: moat8
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 100m, max-file: "3" }
+
+x-app: &app
+  image: ${MOAT8_REGISTRY:-moat8-local}/moat8-api:${MOAT8_VERSION:?run install.sh}
+  env_file:
+    - ./.env
+    - path: ./.env.operator
+      required: false
+  environment:
+    NODE_ENV: production
+    PUBLIC_ORIGIN: https://${MOAT8_DOMAIN}
+    SESSION_COOKIE_SECURE: "true"
+    BILLING_ENABLED: "false"
+    DATABASE_URL: postgresql://moat8:${POSTGRES_PASSWORD}@postgres:5432/moat8
+    REDIS_URL: redis://redis:6379
+    OBJECT_STORAGE_ENDPOINT: http://minio:9000
+    OBJECT_STORAGE_BUCKET: moat8-vault
+    OBJECT_STORAGE_REGION: us-east-1
+  logging: *logging
+  networks: [internal]
+
+services:
+  edge:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      MOAT8_DOMAIN: ${MOAT8_DOMAIN:?run install.sh}
+      MOAT8_TLS: ${MOAT8_TLS:?run install.sh}
+      MOAT8_ACME_EMAIL: ${MOAT8_ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      # The ACME account and certificates: without it every recreate orders a new certificate and
+      # runs into Let's Encrypt's weekly limits.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    logging: *logging
+    networks: [edge]
+
+  converter:
+    image: ${MOAT8_REGISTRY:-moat8-local}/moat8-converter:${MOAT8_VERSION}
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /dev/shm:ro,noexec,nosuid,nodev,size=64k,mode=0555
+      - /dev/mqueue:ro,noexec,nosuid,nodev,size=64k,mode=0555
+      - /dev/pts:ro,noexec,nosuid,nodev,size=64k,mode=0555
+    sysctls: { fs.mqueue.queues_max: "0" }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001:10001"
+    mem_limit: 1536m
+    cpus: 1
+    pids_limit: 16
+    environment: { CONVERTER_CHILDREN: "2" }
+    volumes: [converter-socket:/run/moat8-converter]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "python", "-m", "moat8_converter.health"] }
+    logging: *logging
+
+  migrate:
+    <<: *app
+    command: ["node", "apps/api/dist/main.migrate.js"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["node", "apps/api/dist/main.api.js"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    image: ${MOAT8_REGISTRY:-moat8-local}/moat8-web:${MOAT8_VERSION}
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ":80"
+      API_UPSTREAM: api:3000
+      ASSET_ROOT: /srv
+      CLI_INSTALL_URL: ${CLI_INSTALL_URL:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+    networks: [internal, edge]
+
+  worker:
+    <<: *app
+    volumes: [converter-socket:/run/moat8-converter]
+    command: ["node", "apps/api/dist/main.worker.js"]
+    restart: unless-stopped
+    mem_limit: 3g
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+  cron:
+    <<: *app
+    command: ["node", "apps/api/dist/main.cron.js"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  postgres:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moat8
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run install.sh}
+      POSTGRES_DB: moat8
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moat8 -d moat8"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+    networks: [internal]
+
+  redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+    networks: [internal]
+
+  # The local image includes both minio and mc for bucket initialization.
+  minio:
+    image: ${MOAT8_MINIO_IMAGE:-moat8-local/moat8-minio:local}
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${OBJECT_STORAGE_ACCESS_KEY_ID:?run install.sh}
+      MINIO_ROOT_PASSWORD: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:?run install.sh}
+    volumes: [minio:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+    networks: [internal]
+
+  # The Delivery Buffer's bucket: the application creates none on purpose. Same image as `minio`,
+  # which carries `mc`.
+  minio-init:
+    image: ${MOAT8_MINIO_IMAGE:-moat8-local/moat8-minio:local}
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint:
+      [
+        "sh",
+        "-c",
+        'mc alias set app "$$OBJECT_STORAGE_ENDPOINT" "$$OBJECT_STORAGE_ACCESS_KEY_ID" "$$OBJECT_STORAGE_SECRET_ACCESS_KEY" && mc mb --ignore-existing "app/$$OBJECT_STORAGE_BUCKET"',
+      ]
+    environment:
+      OBJECT_STORAGE_ENDPOINT: http://minio:9000
+      OBJECT_STORAGE_BUCKET: moat8-vault
+      OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID}
+      OBJECT_STORAGE_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY}
+    logging: *logging
+    networks: [internal]
+
+networks:
+  internal:
+  edge:
+
+volumes:
+  postgres:
+  redis:
+  minio:
+  caddy-data:
+  caddy-config:
+  converter-socket:

@@ -1,0 +1,21 @@
+/*
+ * The QR code's two colours are the page's own ink and paper: dark text on the surface white, the
+ * contrast a camera needs. Every colour is a `var()`; the width is the code's
+ * own size on screen, large enough for a phone camera across a desk.
+ */
+
+.qr {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--border);
+}
+
+.light {
+  fill: var(--bg-surface);
+}
+
+.dark {
+  fill: var(--text);
+}

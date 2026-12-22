@@ -1,0 +1,32 @@
+{
+  "name": "@moat8/cli",
+  "version": "0.1.6",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "moat8": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "bundle": "node scripts/bundle.mjs",
+    "build:binary": "node scripts/build-binary.mjs",
+    "build:binary:prod": "MOAT8_FLAVOR=prod node scripts/build-binary.mjs --all",
+    "build:binary:dev": "MOAT8_FLAVOR=dev node scripts/build-binary.mjs --all",
+    "release:all": "node scripts/release.mjs all",
+    "release:doctor": "node scripts/release.mjs doctor",
+    "release:build": "node scripts/release.mjs build",
+    "release:requirement": "node scripts/release.mjs requirement",
+    "release:feed": "node scripts/release.mjs feed",
+    "release:publish": "node scripts/release.mjs publish",
+    "release:policy": "node scripts/release.mjs policy"
+  },
+  "dependencies": {
+    "@moat8/client-core": "workspace:*",
+    "@moat8/contract": "workspace:*"
+  },
+  "devDependencies": {
+    "postject": "1.0.0-alpha.6"
+  }
+}

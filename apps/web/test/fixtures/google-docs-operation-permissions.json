@@ -1,0 +1,51 @@
+{
+  "enabled": true,
+  "families": [
+    {
+      "family": "documents",
+      "description": "Create and change Google Docs",
+      "flow": "oauth",
+      "instructions": "Choose which Google Docs this app may change. App files are offered first: only files created or opened with this Google app. The broader option lets it change any Google Doc your Google account can edit. Your sync selection does not grant access to an app file, and choosing an unavailable file never switches to broader access automatically.",
+      "profiles": [
+        {
+          "id": "app-files",
+          "description": "Only Docs created or opened with this app",
+          "requested_scopes": [
+            "https://www.googleapis.com/auth/drive.file"
+          ],
+          "requirements": {
+            "any_of": [
+              {
+                "all": [
+                  {
+                    "kind": "oauth_scope",
+                    "value": "https://www.googleapis.com/auth/drive.file"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "documents",
+          "description": "All Google Docs this Google account can edit",
+          "requested_scopes": [
+            "https://www.googleapis.com/auth/documents"
+          ],
+          "requirements": {
+            "any_of": [
+              {
+                "all": [
+                  {
+                    "kind": "oauth_scope",
+                    "value": "https://www.googleapis.com/auth/documents"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# Legacy macOS defaults; scripts/artifacts.mjs applies the target platform's Flavor identity.
+appId: space.moat8.desktop
+productName: Moat8 Data Vault
+
+# Spelled out rather than `${productName}`: the product name has spaces in it, and GitHub
+# rewrites spaces in release asset names to dots — which would leave the uploaded files
+# under names electron-updater never asks for.
+artifactName: Moat8-Data-Vault-${version}-${arch}.${ext}
+
+directories:
+  output: release
+  buildResources: build
+
+# Our `--dir` + `--prepackaged` pipeline (notarization sits between sign and installers) never
+# emits the `app-update.yml` electron-updater needs, so we write it ourselves after packaging
+# and before signing, using the configured release repository.
+afterPack: scripts/after-pack.cjs
+
+# Only the bundle ships. `src/` is TypeScript the app never reads, and node_modules is
+# already inlined by esbuild.
+files:
+  - dist/**/*
+  - package.json
+
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  # One universal binary (arm64 + x64 merged) rather than a build per arch: a single artifact
+  # every Mac can install and self-update from, signed and notarized once. `scripts/artifacts.mjs`
+  # passes `--universal` so the `--dir` build produces the merged app, not just the host arch.
+  target:
+    - target: dmg
+      arch: universal
+    - target: zip
+      arch: universal
+  # Required for notarization. The entitlements below are the minimum Electron needs under
+  # the hardened runtime.
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Gatekeeper assessment here would just fail: notarization has not happened yet.
+  gatekeeperAssess: false
+  # electron-builder signs, but does not notarize. Notarization waits on Apple for minutes
+  # and is worth being a step of its own, so `scripts/release.mjs` drives it with
+  # `notarytool` — see scripts/notarize.mjs.
+  notarize: false
+
+dmg:
+  artifactName: Moat8-Data-Vault-${version}-${arch}.dmg
+  # The .dmg wrapper is deliberately NOT code-signed: the app inside is signed + notarized +
+  # stapled, and the .dmg itself is notarized + stapled (`release:macos:notarize-installers`), which
+  # is what Gatekeeper checks on open. Signing the wrapper adds a fragile dependency on Apple's
+  # timestamp server ("A timestamp was expected but was not found") for no distribution benefit.
+
+linux:
+  category: Utility
+  icon: build/icon.png
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+
+win:
+  # Reuse the existing artwork; electron-builder converts this PNG to Windows icon resources.
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: x64
+
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  artifactName: Moat8-Data-Vault-${version}-${arch}-setup.${ext}
+
+# Keep local builds from inferring a GitHub feed from the source checkout.
+publish: null

@@ -1,0 +1,38 @@
+{
+  // **`test/**` type-checked, by the same `tsc -b` as everything else**. Until this file existed,
+  // `tsconfig.json`'s `include: ["src/**/*.ts"]` left the largest body of code in this package —
+  // 62 test files and 15 support modules, 533 tests — checked by nothing but vitest's transpile,
+  // which erases types rather than checking them. Five real errors were sitting in it.
+  //
+  // **A second project rather than a second `include`.** Adding `test/**` to `tsconfig.json` would
+  // pull the tests into the package's build: `rootDir` would widen to the package root and `dist/`
+  // would grow a `test/` tree, so `@moat8/api`'s output would carry code no deployment runs. The
+  // tests belong to a project whose only job is to be checked.
+  //
+  // **`noEmit`, not an ignored `outDir`.** `composite` is what lets `tsc -b` enter a project at
+  // all, and TypeScript accepts it alongside `noEmit` — the `.tsbuildinfo` alone keeps the build
+  // incremental. Rejected: `apps/desktop`'s and `apps/web`'s "type-check output only" `dist-types/`
+  // idiom. That is right for *those* projects, which emit declarations something else may yet
+  // consume; here it would write.d.ts files for test files — output nobody reads, and one more
+  // way for the build to fail on a `declaration` error a test should never be judged by.
+  //
+  // The tests reach `src/` through relative `../src/**.js` imports; the first reference below is
+  // what makes `tsc -b` build `tsconfig.json` first and resolve those against its declarations.
+  // `@moat8/client-core` is the Device-side library the pulse integration test drives this server
+  // with — a devDependency of this package, see package.json's note on it.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./test",
+    "noEmit": true,
+    // The integration tests build Nest testing modules out of the same decorated providers `src/`
+    // does, so neither decorator option is optional here either.
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["test/**/*.ts"],
+  "references": [
+    { "path": "./tsconfig.json" },
+    { "path": "../../packages/contract" },
+    { "path": "../../packages/client-core" }
+  ]
+}

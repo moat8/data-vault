@@ -1,0 +1,35 @@
+{
+  // The repo's one build graph: `pnpm typecheck` and `pnpm build` are both `tsc -b` on this file.
+  //
+  // Each package appears twice — its build project, then its `tsconfig.test.json`. The second
+  // entry is what puts `test/**` inside the single typecheck the repo promises; the tests are a separate project because they must not land in a package's
+  // `dist/`, and `apps/api/tsconfig.test.json` carries the full reasoning. Listing the test
+  // projects *here* rather than hiding each behind its package's `tsconfig.json` (which would mean
+  // turning four leaf projects into solution files, the way `apps/desktop` already is) keeps one
+  // rule with no exceptions: what is checked is what this list says, read top to bottom.
+  //
+  // One test project is missing, and it is not an oversight: `apps/desktop/test/**` cannot use this
+  // arrangement. Its files reach into *both* the main (Node, no DOM) and renderer (DOM, `types: []`)
+  // projects, whose type environments are deliberately incompatible, and three of them import
+  // `scripts/*.mjs`, which needs `allowJs` and a wider `include`. A probe found four further type
+  // errors behind that. It wants its own ticket: a `test/main` + `test/renderer` split, one project
+  // each.
+  //
+  // `apps/web/test/**` was the other gap — left alone while a session was in flight in that
+  // directory — and `apps/web/tsconfig.test.json` closed it. Its own header says where it differs
+  // from `apps/api`'s and why.
+  "files": [],
+  "references": [
+    { "path": "./packages/contract" },
+    { "path": "./packages/contract/tsconfig.test.json" },
+    { "path": "./packages/client-core" },
+    { "path": "./packages/client-core/tsconfig.test.json" },
+    { "path": "./apps/api" },
+    { "path": "./apps/api/tsconfig.test.json" },
+    { "path": "./apps/cli" },
+    { "path": "./apps/cli/tsconfig.test.json" },
+    { "path": "./apps/web" },
+    { "path": "./apps/web/tsconfig.test.json" },
+    { "path": "./apps/desktop" }
+  ]
+}

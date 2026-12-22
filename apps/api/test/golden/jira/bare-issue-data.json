@@ -1,0 +1,48 @@
+{
+  "schema": "moat8.jira.issue/1",
+  "site": {
+    "cloudId": "11111111-aaaa-4aaa-8aaa-111111111111",
+    "name": "demo-workspace",
+    "url": "https://demo-workspace.atlassian.net"
+  },
+  "id": "10234",
+  "key": "DEMO-128",
+  "summary": "Fix login",
+  "url": "https://demo-workspace.atlassian.net/browse/DEMO-128",
+  "project": {
+    "id": "10001",
+    "key": "DEMO",
+    "name": "Moat8"
+  },
+  "type": {
+    "id": "10003",
+    "name": "Task",
+    "subtask": false
+  },
+  "status": {
+    "id": "3",
+    "name": "In Progress",
+    "category": "indeterminate"
+  },
+  "resolution": null,
+  "priority": null,
+  "assignee": null,
+  "reporter": null,
+  "creator": null,
+  "labels": [],
+  "components": [],
+  "parent": null,
+  "subtasks": [],
+  "links": [],
+  "sprints": [],
+  "storyPoints": null,
+  "due": null,
+  "created": "2026-10-10T08:00:00.000Z",
+  "updated": "2026-10-13T11:00:00.000Z",
+  "resolved": null,
+  "description": null,
+  "comments": [],
+  "worklogs": [],
+  "history": [],
+  "attachments": []
+}

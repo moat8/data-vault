@@ -1,0 +1,148 @@
+{
+  "schema": "moat8.jira.issue/1",
+  "site": {
+    "cloudId": "11111111-aaaa-4aaa-8aaa-111111111111",
+    "name": "demo-workspace",
+    "url": "https://demo-workspace.atlassian.net"
+  },
+  "id": "10234",
+  "key": "DEMO-128",
+  "summary": "Fix login",
+  "url": "https://demo-workspace.atlassian.net/browse/DEMO-128",
+  "project": {
+    "id": "10001",
+    "key": "DEMO",
+    "name": "Moat8"
+  },
+  "type": {
+    "id": "10003",
+    "name": "Task",
+    "subtask": false
+  },
+  "status": {
+    "id": "3",
+    "name": "In Progress",
+    "category": "indeterminate"
+  },
+  "resolution": null,
+  "priority": {
+    "id": "2",
+    "name": "High"
+  },
+  "assignee": {
+    "accountId": "a-1",
+    "displayName": "Ivan Petrov"
+  },
+  "reporter": {
+    "accountId": "a-2",
+    "displayName": "Anna Smirnova"
+  },
+  "creator": {
+    "accountId": "a-2",
+    "displayName": "Anna Smirnova"
+  },
+  "labels": [
+    "auth"
+  ],
+  "components": [
+    {
+      "id": "10",
+      "name": "api"
+    }
+  ],
+  "parent": {
+    "id": "10200",
+    "key": "DEMO-100"
+  },
+  "subtasks": [
+    {
+      "id": "10235",
+      "key": "DEMO-129"
+    }
+  ],
+  "links": [
+    {
+      "type": "Blocks",
+      "direction": "outward",
+      "id": "10301",
+      "key": "DEMO-130"
+    }
+  ],
+  "sprints": [
+    {
+      "id": 42,
+      "name": "Sprint 42"
+    }
+  ],
+  "storyPoints": 3,
+  "due": "2026-10-25",
+  "created": "2026-10-10T08:00:00.000Z",
+  "updated": "2026-10-13T11:00:00.000Z",
+  "resolved": null,
+  "description": "The login form must handle refreshes.",
+  "comments": [
+    {
+      "id": "10500",
+      "author": {
+        "accountId": "a-1",
+        "displayName": "Ivan Petrov"
+      },
+      "created": "2026-10-13T10:02:00.000Z",
+      "updated": "2026-10-13T11:00:00.000Z",
+      "body": "Reviewed the flow."
+    }
+  ],
+  "worklogs": [
+    {
+      "id": "10600",
+      "author": {
+        "accountId": "a-1",
+        "displayName": "Ivan Petrov"
+      },
+      "started": "2026-10-13T09:00:00.000Z",
+      "timeSpentSeconds": 9000,
+      "comment": "reviewed the flow"
+    }
+  ],
+  "history": [
+    {
+      "id": "10700",
+      "at": "2026-10-12T09:14:00.000Z",
+      "author": {
+        "accountId": "a-1",
+        "displayName": "Ivan Petrov"
+      },
+      "items": [
+        {
+          "field": "Status",
+          "fieldId": "status",
+          "from": "10000",
+          "fromString": "To Do",
+          "to": "3",
+          "toString": "In Progress"
+        },
+        {
+          "field": "Description",
+          "fieldId": "description",
+          "from": null,
+          "fromString": null,
+          "to": null,
+          "toString": null
+        }
+      ]
+    }
+  ],
+  "attachments": [
+    {
+      "id": "10800",
+      "filename": "screenshot.png",
+      "size": 219136,
+      "mimeType": "image/png",
+      "author": {
+        "accountId": "a-2",
+        "displayName": "Anna Smirnova"
+      },
+      "created": "2026-10-12T08:00:00.000Z"
+    }
+  ]
+}

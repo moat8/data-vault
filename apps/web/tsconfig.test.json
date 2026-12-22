@@ -1,0 +1,45 @@
+{
+  // **`test/**` type-checked, by the same `tsc -b` as everything else**.
+  //
+  // The other three packages each gained one of these; `apps/web`'s was left out because another
+  // session was in flight in that directory, and the root `tsconfig.json` said so. This closes it.
+  // `apps/api/tsconfig.test.json` carries the full rationale for the arrangement and this file does
+  // not restate it — the short version is: a second *project* rather than a second `include`,
+  // because widening `tsconfig.json` would drag `test/**` into the package's build output; and
+  // `noEmit` rather than a throwaway `outDir`, because `composite` alone is what lets `tsc -b`
+  // enter a project and the `.tsbuildinfo` is what keeps it incremental.
+  //
+  // ## Where this one differs from `apps/api`'s, and why
+  //
+  // **`types: ["node"]`, where the app project has `types: []`.** Keeping `@types/node` out of the
+  // *app* is the point of that line — a dashboard bug must not be able to name the filesystem — and
+  // it is exactly wrong here: these tests read the built bundle off disk, spawn the browser host,
+  // and run the CLI as a subprocess. The separation survives, because it is per project: nothing
+  // under `src/` can see `node:fs` no matter what this file says.
+  //
+  // **`lib` keeps the DOM.** Half of these files run under jsdom (`// @vitest-environment jsdom`)
+  // and reach for `sessionStorage` and `document`; the Playwright specs reach for both worlds.
+  //
+  // ## What is in here and what is not
+  //
+  // `test/browser/**` — the Playwright project — is included. It is TypeScript in this package's
+  // `test/` directory and there is no reason it should be the one part nothing checks. It imports
+  // **nothing** from `apps/api`: the browser host is a separate process that writes a JSON file,
+  // which `test/browser/harness.ts` parses. That is not incidental — `apps/api/tsconfig.test.json`
+  // is `noEmit`, so it emits no declarations and *cannot* be a project reference from here.
+  //
+  // `vite.config.ts` and `playwright.config.ts` stay outside every project, as they were: both are
+  // read by their own tool, which supplies the types they need, and neither is imported by anything.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./test",
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["node"],
+    "jsx": "react-jsx"
+  },
+  "include": ["test/**/*.ts", "test/**/*.tsx"],
+  "references": [{ "path": "./tsconfig.json" }, { "path": "../../packages/contract" }]
+}

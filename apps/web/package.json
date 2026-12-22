@@ -1,0 +1,36 @@
+{
+  "name": "@moat8/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "clean": "tsc -b --clean",
+    "//test:browser": "The third project [dashboard spec §10]. It is NOT part of `pnpm test`: it needs a real Chromium, a real apps/api and the compose stack, and it runs after the `integration` vitest project on the same containers. Requires `pnpm build` and `pnpm --filter @moat8/web build` first — global-setup.ts says so by name if they are missing.",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@moat8/contract": "workspace:*",
+    "@tanstack/react-query": "^5.101.4",
+    "@tanstack/react-router": "^1.170.19",
+    "qrcode-generator": "^2.0.4",
+    "radix-ui": "^1.6.7",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.84.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.5",
+    "vite": "^8.2.6"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    // Type-check output only: the app that actually runs is the esbuild bundle in `dist/`,
+    // so keep tsc's emit out of its way.
+    "outDir": "./dist-types",
+    // Main and preload are Node, not the DOM: no `lib: DOM`, just `@types/node`. The renderer
+    // is the opposite (DOM lib, `types: []`) and gets its own project when `.tsx` files land.
+    "types": ["node"]
+  },
+  "include": ["src/main/**/*.ts", "src/preload.ts", "src/shared/**/*.ts"],
+  "references": [{ "path": "../../packages/client-core" }, { "path": "../../packages/contract" }]
+}

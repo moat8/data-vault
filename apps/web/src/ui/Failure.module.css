@@ -1,0 +1,40 @@
+/**
+ * A failed request is not a Connection in trouble; the person pressed something and it did not work.
+ * `--status-danger-*` is reserved for the one destructive control in this app (Disconnect. and spending it on "that did not work" would make the two indistinguishable at a glance.
+ * The screen state is a quiet panel; the inline one is a sentence in secondary text.
+ */
+
+.inline {
+  margin: var(--space-5) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-7);
+  padding: var(--space-13) var(--space-11);
+  background: var(--bg-sunken);
+  border: var(--border-width) solid var(--border);
+}
+
+.sentence {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+/**
+ * And nothing more than a line.
+ * It is the first thing to delete if it ever proves noisier than the silence it replaced.
+ */
+.quiet {
+  margin: var(--space-6) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}

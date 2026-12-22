@@ -1,0 +1,12 @@
+{
+  // `test/**` under `tsc -b`, the same shape as `apps/api/tsconfig.test.json` — see there for why
+  // the tests are a project of their own and why it emits nothing.
+  //
+  // As in `packages/contract`, the tests import `@moat8/client-core` by name: the package's own
+  // entry through its `exports` map, which resolves to `dist/index.d.ts` and so depends on the
+  // reference below having built it first.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "./test", "noEmit": true },
+  "include": ["test/**/*.ts"],
+  "references": [{ "path": "./tsconfig.json" }, { "path": "../contract" }]
+}

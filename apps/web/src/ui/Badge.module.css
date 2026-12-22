@@ -1,0 +1,72 @@
+/**
+ * The landing's status mark: a dot and an uppercase label, **no box**. Its pricing page says why —
+ * "in this layout any box reads as a button" — and a square-cornered dashboard has the same problem
+ * worse: a filled rectangle next to a Button is a second Button.
+ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  flex: none;
+}
+
+/**
+ * **The tone is a class, never a computed style.**
+ *
+ * The v2 mockup builds its badge colours in JavaScript — a `badgeMap` keyed by status producing
+ * inline `background`/`color` strings, and the same trick for the nav-active state, the checkbox
+ * and radio rings and the toast icons: about fifteen colours computed at runtime. Moving that map
+ * into a TypeScript constants file would still put colour literals outside `tokens.css`. So the map becomes classes,
+ * and the mapping from a domain state to a tone lives in the screen that knows the domain.
+ */
+
+.success {
+  color: var(--status-success-fg);
+}
+
+.success .dot {
+  background: var(--status-success-dot);
+}
+
+.info {
+  color: var(--status-info-fg);
+}
+
+.info .dot {
+  background: var(--status-info-dot);
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+.warning {
+  color: var(--status-warning-fg);
+}
+
+.warning .dot {
+  background: var(--status-warning-dot);
+}
+
+/**
+ * The one animation in the v2 mockup, and it is on the *in-progress* badge only. It says "this is
+ * moving without you". `prefers-reduced-motion` stops it (`global.css`).
+ */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}

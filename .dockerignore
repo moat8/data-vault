@@ -1,0 +1,71 @@
+# What never reaches a build context. Both images build from the **repo root** — the server image
+# needs `pnpm-lock.yaml`, `pnpm-workspace.yaml` and two workspace packages, and no context smaller
+# than the root can hold them — so this file is what keeps that context from being the whole
+# checkout, `node_modules` and `.git` included.
+#
+# ⚠ **Never exclude a `package.json`.** `pnpm install --frozen-lockfile` compares the lockfile
+# against every project `pnpm-workspace.yaml` matches, so a workspace member missing from the
+# context is not a smaller install — it is a refused one.
+
+# Installed inside the image, per platform. A macOS `node_modules` copied into a Linux image is
+# the esbuild/rollup native-binary failure, and it is a slow one to read.
+node_modules
+**/node_modules
+
+# Git metadata, CI configuration and browser test output.
+.git
+.gitignore
+.github
+.playwright-mcp
+
+# Host build output. The image runs its own `tsc -b`, and a stale `*.tsbuildinfo` from the host is
+# how that build decides it has nothing to emit and produces an empty `dist`.
+**/dist
+**/dist-types
+**/dist-types-renderer
+**/*.tsbuildinfo
+**/release
+**/*.tgz
+
+# Secrets never enter an image layer, not even to be overwritten later.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Tests, and the leavings of running them.
+#
+# Neither image compiles a test: `apps/api/tsconfig.json` and `apps/web/tsconfig.json` both set
+# `rootDir: ./src`, and the images run `tsc -b apps/api` and `@moat8/web`'s own `build` — so a test
+# file reaching the context changes nothing in the output but **does** invalidate the `COPY apps/…`
+# layer, and with it the compile. Editing one test would otherwise cost a full rebuild of an image
+# it cannot appear in.
+apps/api/test
+apps/web/test
+packages/contract/test
+apps/cli/test
+apps/web/test-results
+apps/web/playwright-report
+**/.DS_Store
+
+# The API image needs the vendored Airweave package and its license.
+vendor/airweave/**
+!vendor/airweave/LICENSE
+!vendor/airweave/backend/airweave/**
+
+# The desktop app is Electron and ships from `electron-builder`, never from a container. Its
+# `package.json` stays (see the warning above); its ~120 MB of sources and its icons do not.
+apps/desktop/src
+apps/desktop/test
+apps/desktop/assets
+apps/desktop/build
+
+# ⚠ And the artifacts it leaves behind, which dwarf everything else in this repository: a built
+# `release/` runs to ~900 MB and a packed `.tgz` to ~120 MB. `**/release` and `**/*.tgz` above
+# already name them — this note exists because a context that silently carries a gigabyte reads as
+# a slow Docker rather than as a stale build folder.
+
+# Docker's own files, and the compose stacks that reference them.
+Dockerfile
+**/Dockerfile
+.dockerignore
+docker-compose*.yml

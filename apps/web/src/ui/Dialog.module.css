@@ -1,0 +1,229 @@
+/* Above every other layer: the phone's sticky top bar (`z-index: 1`, AppShell.module.css) and the
+   assistant's corner launcher and panel (`40`, Assistant.module.css), which a sheet from the bottom
+   edge would otherwise run under. */
+.overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.content {
+  position: fixed;
+  z-index: 50;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - var(--space-15)));
+  /* Taller than a phone held sideways: it scrolls inside rather than off the screen. */
+  max-height: calc(100dvh - var(--space-15));
+  overflow-y: auto;
+  background: var(--bg-surface);
+  /* A hairline like every panel, plus the one soft edge an overlay keeps to read as on top. */
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-overlay);
+  padding: var(--space-11);
+}
+
+/*
+ * An open suggestion list hangs past the bottom edge instead of making the dialog scroll to it. The field sits near the top, so a phone held sideways loses little.
+ */
+.content:has([role="combobox"][aria-expanded="true"]) {
+  overflow: visible;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.description {
+  margin: var(--space-5) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+.body {
+  margin-top: var(--space-6);
+}
+
+/* Wraps: two uppercase labels side by side are wider than a phone's dialog. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  margin-top: var(--space-11);
+}
+
+/*
+ * The step-up dialog's row: the way out on the left, the one primary
+ * action on the right, and the other door as a line of text underneath rather than a second button.
+ */
+.doorActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-11);
+}
+
+.otherDoor {
+  margin: var(--space-6) 0 0;
+  text-align: right;
+  /* The description's type, so the other door reads as a sentence of the dialog, not a control. */
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+/*
+ * A `<button>` that reads as a `.link` [global.css] — the app's link colour, weight and underline —
+ * with none of the browser's own button chrome. Still a real button: reachable by Tab, pressed with
+ * Enter or Space.
+ */
+.otherDoor button,
+.body button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: inherit;
+}
+
+/* Beside a centred dialog the title is all the header has: its Cancel is the way out. */
+.close {
+  display: none;
+}
+
+/*
+ * **Phone: a sheet from the bottom edge**, full width and as tall as what it holds — the title centred
+ * over a rule with the close button beside it, then the actions stacked full width: the confirm on top
+ * and the way out under it as a line of text. Square, like every panel here; it slides up from the
+ * edge as the page dims, and back down as it clears — Radix keeps it mounted until the way out has
+ * played — unless the person asked for less motion. Here, after the rules it overrides, because a
+ * media query adds no specificity.
+ */
+@media (max-width: 720px) {
+  .overlay {
+    animation: scrim-in var(--duration-base) var(--ease);
+  }
+
+  .overlay[data-state="closed"] {
+    animation: scrim-out var(--duration-base) var(--ease) forwards;
+  }
+
+  .content[data-state="closed"] {
+    animation: sheet-out var(--duration-base) var(--ease) forwards;
+  }
+
+  .content {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: auto;
+    border-width: var(--border-width) 0 0;
+    padding: 0 var(--space-8) max(var(--space-8), env(safe-area-inset-bottom));
+    animation: sheet-in var(--duration-base) var(--ease);
+  }
+
+  /* Stays in view when a tall sheet scrolls. */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 calc(-1 * var(--space-8));
+    padding: var(--space-8) var(--space-15);
+    background: var(--bg-surface);
+    border-bottom: var(--border-width) solid var(--border-divider);
+  }
+
+  .title {
+    font-size: var(--text-lg);
+    text-align: center;
+  }
+
+  .close {
+    position: absolute;
+    top: 50%;
+    right: var(--space-4);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .close:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .description {
+    margin-top: var(--space-8);
+  }
+
+  .actions,
+  .doorActions {
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+  }
+
+  /* The way out, when there is a confirm to go with it: text, not a second box. */
+  .actions > :first-child:not(:last-child),
+  .doorActions > :first-child:not(:last-child) {
+    border-color: transparent;
+    background: none;
+  }
+
+  .otherDoor {
+    text-align: center;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .overlay,
+  .overlay[data-state="closed"],
+  .content,
+  .content[data-state="closed"] {
+    animation: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,558 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Moat8 Device API",
+    "version": "1.0.0",
+    "description": "The surface a Device speaks. Authenticated by a Bearer Device token, obtained once by redeeming a Setup code. `{vaultId}` is in no path: every handler reads the Vault from the token. Every request carries `x-moat8-client-version`; a server with a floor configured answers `426` below it. First-party clients also send `x-moat8-client-kind` (`cli` or `desktop`) at enrollment and on later requests. Kind and version are optional self-reported metadata, saved at enrollment and at most once a minute thereafter. Missing headers preserve last-known facts; invalid kind or empty/overlong version clears that compatibility fact. This report never authorizes or gates ordinary Sync. manifest_version is zero for never-reconciled content, otherwise the exact decimal sum of Vault content version and this Device scope revision; rights and counters resolve together."
+  },
+  "components": {
+    "securitySchemes": {
+      "deviceToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The show-once Device token from `POST /api/device/redeem`."
+      }
+    },
+    "schemas": {
+      "error_envelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "source_operations_unavailable",
+              "idempotency_key_reused",
+              "provider_permissions_missing",
+              "provider_permissions_unknown",
+              "connection_needs_reconnect",
+              "connection_blocked",
+              "provider_unavailable",
+              "provider_sync_token_expired",
+              "unsupported_media_type",
+              "validation_failed",
+              "unauthorized",
+              "device_cleanup_required",
+              "device_cleanup_unsupported",
+              "forbidden",
+              "not_found",
+              "method_not_allowed",
+              "payload_too_large",
+              "request_failed",
+              "internal_error",
+              "client_too_old",
+              "content_unavailable",
+              "file_too_large",
+              "previous_key_exists",
+              "step_up_required",
+              "rate_limited",
+              "invalid_token",
+              "link_expired",
+              "link_used",
+              "email_sign_in_unavailable",
+              "step_up_other_session",
+              "platform_access_required",
+              "billing_source_occupied",
+              "billing_checkout_pending",
+              "billing_operation_unresolved",
+              "billing_identity_conflict",
+              "billing_provider_unavailable",
+              "billing_checkout_refused",
+              "connection_limit_reached",
+              "connection_selection_stale",
+              "connection_tariff_paused",
+              "vault_switched",
+              "application_connected_elsewhere",
+              "invalid_vault_name",
+              "vault_name_taken",
+              "vault_not_found",
+              "vault_limit_reached",
+              "vault_is_main",
+              "vault_busy",
+              "device_scope_unsupported"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/api/device/redeem": {
+      "post": {
+        "operationId": "redeemSetupCode",
+        "summary": "Exchange a Setup code for this Device's token, once",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Exchange a Setup code for this Device's token, once. No response schema is published for this operation."
+          },
+          "400": {
+            "description": "`validation_failed`, with the offending issues in `details`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`rate_limited`: too many attempts. `Retry-After` carries the wait in seconds and `details.retry_after_seconds` repeats it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 64
+                  },
+                  "device_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "code",
+                  "device_name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/revoke": {
+      "post": {
+        "operationId": "revokeOwnDevice",
+        "summary": "Revoke this Device's own token",
+        "security": [
+          {
+            "deviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoke this Device's own token. No response schema is published for this operation."
+          },
+          "401": {
+            "description": "No credential, or one that no longer resolves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/instructions": {
+      "get": {
+        "operationId": "readInstructions",
+        "summary": "Complete Device-visible Local Vault instructions",
+        "security": [
+          {
+            "deviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete Device-visible Local Vault instructions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "files": {
+                      "minItems": 2,
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1024
+                          },
+                          "content": {
+                            "type": "string",
+                            "maxLength": 250000
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "content"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "files"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credential, or one that no longer resolves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/manifest": {
+      "get": {
+        "operationId": "readManifestPage",
+        "summary": "One page of this Vault's Manifest, and the version it was true at",
+        "security": [
+          {
+            "deviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of this Vault's Manifest, and the version it was true at. No response schema is published for this operation."
+          },
+          "400": {
+            "description": "`validation_failed`, with the offending issues in `details`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credential, or one that no longer resolves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          }
+        ]
+      }
+    },
+    "/api/device/prepare": {
+      "post": {
+        "operationId": "prepareFiles",
+        "summary": "Report the paths this Device could not download, and have them prepared",
+        "security": [
+          {
+            "deviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report the paths this Device could not download, and have them prepared. No response schema is published for this operation."
+          },
+          "400": {
+            "description": "`validation_failed`, with the offending issues in `details`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credential, or one that no longer resolves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "paths": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": [
+                  "paths"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/pulse": {
+      "post": {
+        "operationId": "pulse",
+        "summary": "The demand signal: am I behind, and how fast should I ask again",
+        "security": [
+          {
+            "deviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The demand signal: am I behind, and how fast should I ask again. No response schema is published for this operation. A nonzero manifest_version also wakes Devices when processing resumes or valid landing restores referenced contents, even with unchanged hashes. up_to_date does not confirm full delivery."
+          },
+          "400": {
+            "description": "`validation_failed`, with the offending issues in `details`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credential, or one that no longer resolves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "manifest_version": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "platform": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "version": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "last_sync": {
+                    "description": "The Device's account of the sync pass it has just finished: manifest_version, listed, written, present, missing, failed, too_large, finished_at. Shape and bounds are @moat8/contract's deliveryReportSchema. Admitted as unknown on purpose — a malformed report is dropped and counted, never a reason to fail the pulse."
+                  }
+                },
+                "required": [
+                  "manifest_version"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/device/files/download": {
+      "get": {
+        "operationId": "downloadFile",
+        "summary": "Stream one file's bytes out of the Delivery Buffer",
+        "security": [
+          {
+            "deviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stream one file's bytes out of the Delivery Buffer. A byte stream, not JSON."
+          },
+          "400": {
+            "description": "`validation_failed`, with the offending issues in `details`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No credential, or one that no longer resolves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The error envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error_envelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          }
+        ]
+      }
+    }
+  }
+}

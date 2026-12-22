@@ -1,0 +1,13 @@
+{
+  // `test/**` under `tsc -b`, the same shape as `apps/api/tsconfig.test.json` — see there for why
+  // the tests are a project of their own and why it emits nothing. These reach the CLI through
+  // relative `../src/index.js`, which the first reference resolves to that project's declarations.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "./test", "noEmit": true },
+  "include": ["test/**/*.ts"],
+  "references": [
+    { "path": "./tsconfig.json" },
+    { "path": "../../packages/client-core" },
+    { "path": "../../packages/contract" }
+  ]
+}

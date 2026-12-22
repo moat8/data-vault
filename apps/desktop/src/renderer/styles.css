@@ -1,0 +1,1403 @@
+/*
+ * The desktop app's visual language, taken from the v2 design reference
+ * (`docs/design-reference/moat8-design-v2`): warm paper background, white cards, one accent.
+ *
+ * Everything lives here rather than in `style` attributes because the renderer's CSP is
+ * `style-src 'self'` — inline styles are blocked on purpose.
+ */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f1eeea;
+  --surface: #fbfaf8;
+  --card: #ffffff;
+  --line: #e7e3dc;
+  --line-soft: #efece6;
+
+  --ink: #1b1a18;
+  --ink-2: #3a362f;
+  --muted: #7c776f;
+  --faint: #a29c93;
+
+  --accent: #e4572e;
+  --accent-hover: #cb471f;
+
+  --green: #2fa35c;
+  --green-ink: #1f7a43;
+  --green-bg: #e7f4ec;
+  --blue: #3b76f0;
+  --blue-ink: #2358c9;
+  --blue-bg: #e9f0fe;
+  --amber: #dd9a1e;
+  --amber-ink: #9a640e;
+  --amber-bg: #fbefdd;
+  --red: #db4a38;
+  --red-ink: #c0392b;
+  --red-bg: #fbebe9;
+  --gray-dot: #ada79e;
+  --gray-ink: #77726a;
+  --gray-bg: #efede9;
+
+  --hover: #f7f5f2;
+  --tile-bg: #f4f2ee;
+  --tile-ink: #57534c;
+  --sentence: #6e6a63;
+  --danger-ink: #b23a22;
+  --accent-wash: #fdf6f3;
+  --switch-off: #ddd8d0;
+  --placeholder: #a8a39b;
+  --scroll-thumb: #dbd6ce;
+  --danger-line: #ebc9c1;
+  --segment-on: #ffffff;
+
+  /* Motion: a tint fade, a press, and a move. Nothing here is longer than a blink. */
+  --tint: 160ms;
+  --press: 110ms;
+  --move: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* Lets `height: auto` be interpolated, which is what animates <details> open. */
+  interpolate-size: allow-keywords;
+}
+
+/*
+ * Dark is a second palette, not a second stylesheet: every rule below reads these tokens.
+ * `prefers-color-scheme` is authoritative because the main process points `nativeTheme` at
+ * the user's choice — System, Light or Dark — so this block covers all three.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #1a1815;
+    --surface: #211e1a;
+    --card: #26221d;
+    --line: #37312a;
+    --line-soft: #2e2924;
+
+    --ink: #f3efe8;
+    --ink-2: #ddd7cd;
+    --muted: #a09a90;
+    --faint: #837d74;
+
+    --accent: #ea5f33;
+    --accent-hover: #f5723f;
+
+    --green: #45c07a;
+    --green-ink: #7ad6a0;
+    --green-bg: #17301f;
+    --blue: #5b8ef7;
+    --blue-ink: #9dbdff;
+    --blue-bg: #182440;
+    --amber: #e0a534;
+    --amber-ink: #e9ba6c;
+    --amber-bg: #352711;
+    --red: #e56552;
+    --red-ink: #f2958a;
+    --red-bg: #3a1e19;
+
+    --gray-dot: #6c655c;
+    --gray-ink: #a8a199;
+    --gray-bg: #2c2823;
+
+    --hover: #2e2924;
+    --tile-bg: #2f2a24;
+    --tile-ink: #c4bdb2;
+    --sentence: #b0a99f;
+    --danger-ink: #f2958a;
+    --accent-wash: rgba(234, 95, 51, 0.12);
+    --switch-off: #423b33;
+    --placeholder: #7a746b;
+    --scroll-thumb: #3c352d;
+    --danger-line: #5c332b;
+    --segment-on: #3b352e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Several elements below set `display`, which would otherwise beat the UA's `[hidden]`. */
+[hidden] {
+  display: none !important;
+}
+
+/* Chromium's default focus ring is a blue that belongs to no other pixel on this screen. */
+:focus-visible {
+  outline: 2px solid rgba(228, 87, 46, 0.55);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- motion */
+
+/*
+ * Every surface that carries a palette token fades between them, so switching Light ⇄ Dark
+ * (or the OS switching under `System`) is one soft cross-fade rather than a flash.
+ */
+body,
+.topbar,
+.strip,
+.strip-rule,
+.vault,
+.tile,
+.pill,
+.panel,
+.sheet,
+.sheet-head,
+.sheet-foot,
+.choice,
+.segmented,
+.segmented span,
+input[type="text"],
+.technical pre {
+  transition:
+    background-color var(--tint) ease,
+    border-color var(--tint) ease,
+    color var(--tint) ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+/* A screen change is a step forward or a step back, and reads better if it looks like one. */
+.forward {
+  animation: slide-from-right var(--move) var(--ease-out) both;
+}
+
+.back-in {
+  animation: slide-from-left var(--move) var(--ease-out) both;
+}
+
+/* Only cards that are genuinely new get this — a status repaint must not restage the grid. */
+.vault.enter {
+  animation: rise var(--move) var(--ease-out) both;
+}
+
+.vault.enter:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.vault.enter:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.vault.enter:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.vault.enter:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+.empty {
+  animation: rise var(--move) var(--ease-out) both;
+}
+
+/* Collapsible sections open by interpolating to `height: auto` (see `interpolate-size`). */
+details::details-content {
+  height: 0;
+  overflow: hidden;
+  transition:
+    height var(--move) var(--ease-out),
+    content-visibility var(--move) allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::details-content {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  /* Screen-slide animations must not create a horizontal document scrollbar. */
+  overflow-x: clip;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+/*
+ * Window chrome, not a web header: no logo, no breadcrumb, no white band — just the drag
+ * region the OS needs, in the page's own colour. It sticks so that scrolled cards never
+ * slide under the native window controls.
+ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 14px 0 20px;
+  background: var(--bg);
+  -webkit-app-region: drag;
+}
+
+/* macOS draws its traffic lights over the bar, so anything on the left starts past them. */
+body.mac .topbar {
+  padding-left: 84px;
+}
+
+/* Keep app buttons inside the overlay's safe area, clear of native Windows controls. */
+body.win .topbar {
+  height: max(46px, env(titlebar-area-height, 46px));
+  padding-right: calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + 28px);
+  padding-left: calc(env(titlebar-area-x, 0px) + 28px);
+}
+
+.back {
+  -webkit-app-region: no-drag;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  padding: 5px 11px 5px 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.back::before {
+  content: "←";
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.back:hover {
+  background: var(--hover);
+}
+
+/* ---------------------------------------------------------------- screens */
+
+main {
+  padding: 14px 28px 40px;
+  max-width: 1100px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.page-head > div {
+  min-width: 0;
+}
+
+.page-head > button {
+  flex-shrink: 0;
+}
+
+.page-head-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lede {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 520px;
+}
+
+/* ------------------------------------------------------------ status strip */
+
+.strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  margin-bottom: 20px;
+}
+
+.strip-headline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--green-ink);
+}
+
+.strip-headline.warn {
+  color: var(--amber-ink);
+}
+
+.strip-headline.idle {
+  color: var(--gray-ink);
+}
+
+.pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+.strip-headline.warn .pulse-dot {
+  background: var(--amber);
+}
+
+.strip-headline.idle .pulse-dot {
+  background: var(--gray-dot);
+  animation: none;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+.strip-rule {
+  width: 1px;
+  height: 15px;
+  background: var(--line);
+}
+
+.strip-fact {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.strip-fact b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------- vault cards */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(298px, 1fr));
+  gap: 16px;
+}
+
+.vault {
+  display: flex;
+  flex-direction: column;
+  min-height: 208px;
+  padding: 16px 16px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.tile {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--tile-bg);
+  color: var(--tile-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.identity-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.vault .name {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.path {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 0;
+  max-width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.path span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path:hover {
+  color: var(--accent);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill-green {
+  background: var(--green-bg);
+  color: var(--green-ink);
+}
+
+.pill-blue {
+  background: var(--blue-bg);
+  color: var(--blue-ink);
+}
+
+.pill-blue::before {
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.pill-amber {
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+}
+
+.pill-red {
+  background: var(--red-bg);
+  color: var(--red-ink);
+}
+
+.pill-gray {
+  background: var(--gray-bg);
+  color: var(--gray-ink);
+}
+
+.pill-gray::before {
+  background: none;
+  border: 1.5px solid var(--gray-dot);
+}
+
+.vault .status {
+  margin-top: 13px;
+}
+
+/* Reserved space, so every card is the same height whatever its state says. */
+.vault .sentence {
+  min-height: 34px;
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--sentence);
+}
+
+.vault .facts-line {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.vault footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 13px;
+}
+
+/* The two offers group at the left; settings anchors to the right edge, away from them. */
+.vault footer .icon-button {
+  margin-left: auto;
+}
+
+/*
+ * The accent button is deliberately larger than a plain one — but a card footer holds one of
+ * each, and only sometimes: `+ Agent` drops its accent once the prompt has been copied. Left
+ * alone, that made a taller footer on the cards still inviting, so two cards side by side sat
+ * their controls at different heights. Inside a card the accent is a colour, not a size.
+ */
+.vault footer button.primary {
+  padding: 8px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+/* ----------------------------------------------------------------- buttons */
+
+button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    background-color var(--tint) ease,
+    border-color var(--tint) ease,
+    color var(--tint) ease,
+    box-shadow var(--tint) ease,
+    transform var(--press) ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.primary {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 17px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  box-shadow: 0 2px 10px rgba(228, 87, 46, 0.26);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(228, 87, 46, 0.34);
+}
+
+button.primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+button.primary.large {
+  padding: 12px 22px;
+  font-size: 14.5px;
+  border-radius: 12px;
+}
+
+button.danger {
+  border-color: var(--danger-line);
+  color: var(--red-ink);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--red-bg);
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  border-radius: 9px;
+  -webkit-app-region: no-drag;
+}
+
+.icon-button:hover {
+  color: var(--ink);
+}
+
+/* The gear turns a little when you reach for it — the one flourish in the app. */
+.icon-button svg {
+  transition: transform var(--move) var(--ease-out);
+}
+
+.icon-button:hover svg {
+  transform: rotate(35deg);
+}
+
+.icon-button.close:hover svg {
+  transform: rotate(90deg);
+}
+
+.vault footer .icon-button {
+  margin-left: auto;
+}
+
+.buttons {
+  margin-top: 14px;
+}
+
+/* ------------------------------------------------------------ update banner */
+
+/*
+ * A non-modal banner above the vault list, in the card idiom. `downloading` and the dismissible
+ * `ready`/`error` states stay quiet — the same paper card as everything else; only a `blocking`
+ * offer (no [Later]) turns urgent, wearing the danger wash and line.
+ */
+.update-card {
+  padding: 13px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  margin-bottom: 20px;
+  animation: rise var(--move) var(--ease-out) both;
+}
+
+.update-line {
+  font-size: 13px;
+  color: var(--sentence);
+}
+
+.update-headline {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* A ready offer is a little louder: the accent tints its edge without shouting. */
+.update-ready {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+/* The blocking offer cannot be dismissed, so it reads as required — danger wash + line. */
+.update-blocking {
+  border-color: var(--danger-line);
+  background: var(--red-bg);
+}
+
+.update-blocking .update-headline {
+  color: var(--danger-ink);
+}
+
+.update-blocking .update-line {
+  margin-top: 4px;
+  color: var(--danger-ink);
+}
+
+.update-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+/*
+ * The ambient banner has the full window width, so the short "available"/"ready" offers read as one
+ * line — headline left, actions pinned right — instead of stacking a lonely button under the text.
+ */
+.update-card--inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.update-card--inline .update-headline {
+  min-width: 0;
+}
+
+.update-card--inline .update-actions {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+/* Native <progress> (CSP forbids the inline width a styled div would need), reskinned to match. */
+progress.update-bar {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--tile-bg);
+  overflow: hidden;
+}
+
+progress.update-bar::-webkit-progress-bar {
+  background: var(--tile-bg);
+  border-radius: 999px;
+}
+
+progress.update-bar::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width var(--move) var(--ease-out);
+}
+
+/* The error state is a low-key line, not a card: one dismissible sentence, no alarm. */
+.update-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: var(--faint);
+}
+
+.update-dismiss {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  background: none;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ empty state */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 520px;
+  margin: 40px auto 0;
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--tile-bg);
+  border: 1px solid var(--line);
+  color: var(--amber-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.empty p {
+  margin-top: 11px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.empty .page-head-actions {
+  margin-top: 24px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty .link {
+  margin-top: 14px;
+}
+
+.fine {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.empty .fine {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-bottom: 14px;
+  max-width: 620px;
+}
+
+.panel h2 {
+  margin-bottom: 6px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 20px;
+  font-size: 13px;
+}
+
+.facts-key {
+  color: var(--faint);
+}
+
+.facts-value {
+  color: var(--ink-2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ----------------------------------------------------------------- fields */
+
+.field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.optional {
+  font-weight: 500;
+  color: var(--faint);
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.14);
+}
+
+input[type="text"]:read-only {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+input::placeholder {
+  color: var(--placeholder);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row > input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+}
+
+.row button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+body.win .panel > .hint + .row {
+  margin-top: 12px;
+}
+
+.field .hint {
+  display: block;
+  margin-top: 6px;
+}
+
+.field .error {
+  display: block;
+  margin-top: 6px;
+}
+
+.field .hint code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* An inline text button that reads as a link, for in-hint actions like "Use the default location". */
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+button.link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+.error {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--red-ink);
+}
+
+.warn {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--amber-bg);
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--amber-ink);
+}
+
+/* ----------------------------------------------------------- switch, radio */
+
+.switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch-track {
+  width: 38px;
+  height: 22px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--switch-off);
+  transition: background 0.15s ease;
+}
+
+.switch-knob {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(30, 22, 14, 0.28);
+  transition: transform 0.15s ease;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--accent);
+}
+
+.switch input:checked + .switch-track .switch-knob {
+  transform: translateX(16px);
+}
+
+.switch-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.switch-label .hint {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 3px;
+  margin-top: 12px;
+  padding: 3px;
+  background: var(--gray-bg);
+  border-radius: 10px;
+}
+
+/*
+ * The Updates panel stacks blocks with no natural rhythm (segmented picker → Check row → status),
+ * so the Mode picker and "Check for updates" would touch. These give each a clear gap; the status
+ * gap only applies when something is actually shown (`:not(:empty)`).
+ */
+.update-check {
+  margin-top: 16px;
+}
+
+.update-panel-status:not(:empty) {
+  margin-top: 16px;
+}
+
+.update-panel-status, .hint, .error, .technical pre, .prompt {
+  overflow-wrap: anywhere;
+}
+
+.segmented label {
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented span {
+  display: block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.segmented label:hover span {
+  color: var(--ink);
+}
+
+.segmented input:checked + span {
+  background: var(--segment-on);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(30, 22, 14, 0.16);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid rgba(228, 87, 46, 0.55);
+  outline-offset: 2px;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-top: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.choice input {
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.choice-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.choice .hint {
+  display: block;
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------- dialogs */
+
+.sheet {
+  width: 480px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 72px);
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 30px 80px rgba(30, 22, 14, 0.34);
+}
+
+/*
+ * A dialog's open/close is a discrete state change, so the transition has to carry `display`
+ * and `overlay` too — otherwise it would pop out of existence on the way back.
+ */
+.sheet {
+  opacity: 0;
+  transform: scale(0.965) translateY(8px);
+  transition:
+    opacity var(--tint) ease,
+    transform var(--move) var(--ease-out),
+    display var(--move) allow-discrete,
+    overlay var(--move) allow-discrete;
+}
+
+.sheet[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    transform: scale(0.965) translateY(8px);
+  }
+}
+
+.sheet::backdrop {
+  background: rgba(34, 28, 20, 0.36);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition:
+    opacity var(--tint) ease,
+    display var(--tint) allow-discrete,
+    overlay var(--tint) allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 72px);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.sheet-head h2 {
+  font-size: 17px;
+}
+
+.sheet-head .hint {
+  margin-top: 5px;
+}
+
+.sheet-head .icon-button {
+  margin-left: auto;
+  border: none;
+}
+
+.sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.sheet-content {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 20px 20px;
+}
+
+.sheet-content h3 {
+  margin-top: 0;
+}
+
+.sheet-content .danger-title {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--danger-ink);
+}
+
+.sheet-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
+  border-radius: 0 0 18px 18px;
+}
+
+.technical {
+  margin-top: 12px;
+}
+
+.technical summary {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.technical pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--red-ink);
+}
+
+/*
+ * A sheet's one instruction, as opposed to its captions: full ink and body size, so "copy this,
+ * then paste it there" reads as the thing to do rather than as a note about the thing above.
+ * It is the brightest text in the sheet on purpose — brighter than the prompt it points at,
+ * which is there to be copied, not read.
+ */
+.sheet-content .instruction {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/*
+ * Wide enough for the agent prompt to be read at the line lengths it was written in. At the
+ * standard 480px every line of it wrapped mid-sentence, which turned a text meant to be skimmed
+ * into a ragged block. The window is 920px, so this still leaves a margin on both sides.
+ */
+.sheet.sheet-wide {
+  width: 720px;
+}
+
+/*
+ * The agent prompt, shown whole. Monospace and wrapped rather than truncated: this sheet is the
+ * only place the user can read what they are about to hand an assistant, so it scrolls inside
+ * its own box instead of eliding. Capped so the two lines of explanation around it stay visible.
+ *
+ * Deliberately quieter than the instruction above it. Nobody has to read this — it is evidence
+ * that the button copies something real, and material for anyone curious enough to look. Set at
+ * full ink it out-shouted the one line in this sheet that actually asks for an action.
+ */
+.prompt {
+  margin: 12px 0;
+  padding: 12px 14px;
+  max-height: 280px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+/* Chromium's default scrollbar is a heavy grey slab on a warm background. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}

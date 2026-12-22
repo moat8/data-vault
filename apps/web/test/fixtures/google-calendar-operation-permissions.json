@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "families": [
+    {
+      "family": "calendar-events",
+      "description": "Create, edit, delete events and answer invitations",
+      "flow": "oauth",
+      "instructions": "Allow applications to change events this Google account can edit and answer invitations only as its verified primary identity. Each command explicitly chooses who is notified; saving does not prove invitation delivery. Sync selection does not restrict direct operations, and the Vault updates through normal sync. After an unknown outcome, reconcile Calendar before a new command.",
+      "profiles": [
+        {
+          "id": "events",
+          "description": "Allow event changes (calendar.events); keep existing reading permissions",
+          "requested_scopes": [
+            "https://www.googleapis.com/auth/calendar.events"
+          ],
+          "requirements": {
+            "any_of": [
+              {
+                "all": [
+                  {
+                    "kind": "oauth_scope",
+                    "value": "https://www.googleapis.com/auth/calendar.events"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

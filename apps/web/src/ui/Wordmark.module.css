@@ -1,0 +1,62 @@
+/* Measurements are the landing's `.site-brand`: logo 115px wide, an 18px hairline, 12px mono label. */
+
+.wordmark {
+  display: flex;
+  align-items: center;
+}
+
+.lockup {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+}
+
+.logo {
+  display: block;
+  width: 115px;
+  height: auto;
+}
+
+.divider {
+  align-self: center;
+  width: var(--border-width);
+  height: 18px;
+  background: var(--border);
+  transform: translateY(3px);
+}
+
+.product {
+  padding-bottom: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* The favicon's mark: orange `M8` on an ink square. Only the collapsed sidebar shows it. */
+.mark {
+  display: none;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--text);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 900px) {
+  .collapsible .mark {
+    display: flex;
+  }
+
+  .collapsible .lockup {
+    display: none;
+  }
+}

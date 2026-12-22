@@ -1,0 +1,9 @@
+{
+  // Solution file: main + preload compile as Node (no DOM lib); the renderer needs the
+  // opposite (DOM lib, `types: []`), and one tsconfig cannot serve both. The renderer project
+  // (tsconfig.renderer.json) is the second reference — it holds the React `.tsx` app and
+  // consumes shared/'s declarations through its own reference to the main project, so those
+  // files compile exactly once (in main).
+  "files": [],
+  "references": [{ "path": "./tsconfig.main.json" }, { "path": "./tsconfig.renderer.json" }]
+}

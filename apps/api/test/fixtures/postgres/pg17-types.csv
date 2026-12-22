@@ -1,0 +1,5 @@
+id,i8,num,num_nan,num_inf,num_arr,f8,f8_ninf,f8_nan,f4,d,d_bc,d_inf,ts,ts_inf,tstz,tstz_kolkata,tstz_bc,t,ttz,iv,iv_neg,b,by,j,jb,ia,ta,m,e,r,tsr,u,ip,bits,s_empty,s_null,s_nl,s_crlf,s_quote,s_comma,s_uni,s_bsdot,s_bs,s_tab
+1,9007199254740993,12345678901234567890.123456789,NaN,Infinity,"{1.10,2.000000000000000000001,NULL}",0.1,-Infinity,NaN,0.1,2024-02-29,0044-03-15 BC,infinity,2024-01-02 03:04:05.123456,-infinity,2024-01-02 03:04:05.123456+00,2024-01-02 03:04:05.123456+00,0001-01-01 00:00:00+00 BC,23:59:59.999999,12:00:00+05:30,P1Y2M3DT4H5M6.789S,P-1DT2H,t,\xdeadbeef,"{""b"": 1,  ""a"": [1,2], ""a"": 3}","{""a"": 3, ""b"": 1}","{1,NULL,3}","{""a,b"",""c\""d"",NULL,""""}",$12.34,happy,"[1,5)","[""2024-01-01 00:00:00+00"",""2024-02-01 00:00:00+00"")",a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11,192.168.0.1/24,1010,"",,"line1
+line2","crlf
+end","say ""hi""","a,b","Grüße, 日本語 🐘",\.,back\slash,tab	here
+2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\.,,

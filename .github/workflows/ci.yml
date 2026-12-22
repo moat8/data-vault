@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: moat8
+          POSTGRES_PASSWORD: moat8
+          POSTGRES_DB: moat8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U moat8 -d moat8"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 30
+
+    env:
+      DATABASE_URL: postgres://moat8:moat8@localhost:5432/moat8
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: On-prem installer
+        run: bash deploy/onprem/install.test.sh
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.1"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=moderate
+
+      - name: Audit all dependencies
+        run: pnpm audit --audit-level=moderate
+        continue-on-error: true
+
+      # CVE-2026-137940 (pillow) has no fixed release yet. It is in `ImageMath` divide and modulo, which
+      # the converter never calls. Remove the exception when pillow ships a fix.
+      - name: Audit converter dependencies
+        run: |
+          docker run --pull=always --rm -v "$PWD/apps/api/python/moat8_converter/requirements.txt:/requirements.txt:ro" python:3.13-slim-bookworm \
+            sh -ec '
+              pip install --no-cache-dir --disable-pip-version-check --no-index --no-deps "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+              pip install --only-binary=:all: pip-audit==2.10.1 "certifi>=2026.10.19"
+              pip-audit --require-hashes --disable-pip --ignore-vuln CVE-2026-137940 -r /requirements.txt
+            '
+
+      - name: Build and typecheck
+        run: pnpm build
+
+      - name: Build apps/web
+        run: pnpm --filter @moat8/web build
+
+      - name: Migrate from zero
+        run: pnpm --filter @moat8/api migrate
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-docker-action@v4
+        with:
+          version: v29.7.2
+
+      - name: Build images
+        run: |
+          docker build --pull --provenance=false -t moat8-api:ci .
+          docker build --pull --provenance=false -f apps/web/Dockerfile -t moat8-web:ci .
+          docker build --pull --provenance=false -f apps/api/python/moat8_converter/Dockerfile -t moat8-converter:ci .
+          docker build --pull --provenance=false -f apps/api/python/moat8_converter/Dockerfile.ocr -t moat8-converter-ocr:ci .

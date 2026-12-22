@@ -1,0 +1,30 @@
+# The integration suite's OpenSSH bastion [postgres-connector spec, Testing Decisions; issue 28].
+# A test fixture, never a template for a customer's bastion: root logs in with a password, and only to
+# run `bastion-admin`, which makes the throwaway users and sshd instances the tests own.
+
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+LogLevel VERBOSE
+UseDNS no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin yes
+# What the guide asks of a customer's bastion: forwarding not turned off.
+AllowTcpForwarding yes
+Subsystem sftp internal-sftp
+
+# Every test dials from the same address (Docker's gateway), and several of them fail logins on
+# purpose; OpenSSH ≥ 9.8 would then drop every connection from that address for a while (§6.6,
+# `penalised`). The fixture turns it off so tests cannot lock each other out; the penalty itself is
+# proved against an in-process stub (`test/ssh-tunnel.test.ts`).
+PerSourcePenalties no
+MaxStartups 100:30:200
+MaxSessions 50
+
+Match User root
+    PasswordAuthentication yes
+    ForceCommand /usr/local/bin/bastion-admin
